@@ -13,22 +13,6 @@ async function request(endpoint, { method = 'GET', body, signal, unwrap = true }
     signal,
   })
 
-  // Build a hidden form and POST it to CCAvenue (they require a browser form POST, not fetch/XHR)
-function postToGateway({ gatewayUrl, encRequest, accessCode }) {
-  const form = document.createElement("form");
-  form.method = "POST";
-  form.action = gatewayUrl;
-  [["encRequest", encRequest], ["access_code", accessCode]].forEach(([name, value]) => {
-    const input = document.createElement("input");
-    input.type = "hidden";
-    input.name = name;
-    input.value = value;
-    form.appendChild(input);
-  });
-  document.body.appendChild(form);
-  form.submit();
-}
-
   const payload = await response.json().catch(() => null)
   if (!response.ok) {
     throw new Error(payload?.message || payload?.error || `Request failed (HTTP ${response.status}).`)
@@ -39,6 +23,25 @@ function postToGateway({ gatewayUrl, encRequest, accessCode }) {
   }
 
   return unwrap ? payload?.data ?? payload?.result ?? payload : payload
+}
+
+// Build a hidden form and POST it to CCAvenue (they require a browser form POST, not fetch/XHR).
+function postToGateway(checkoutResponse) {
+  const form = document.createElement('form')
+  form.method = 'POST'
+  form.action = checkoutResponse.gatewayUrl
+  ;[
+    ['encRequest', checkoutResponse.encRequest],
+    ['access_code', checkoutResponse.accessCode],
+  ].forEach(([name, value]) => {
+    const input = document.createElement('input')
+    input.type = 'hidden'
+    input.name = name
+    input.value = value
+    form.appendChild(input)
+  })
+  document.body.appendChild(form)
+  form.submit()
 }
 
 function asArray(payload, label) {
