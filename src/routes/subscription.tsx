@@ -1,7 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useLocation, useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Check, Loader2, ShieldCheck, Sparkles } from 'lucide-react'
-import { useState, type FormEvent, type SyntheticEvent } from 'react'
+import { ArrowRight, Check, Loader2, ShieldCheck, Sparkles, X } from 'lucide-react'
+import { useEffect, useState, type FormEvent, type SyntheticEvent } from 'react'
 import noImage from '../assets/noimage.png'
 import { useLanguage } from '../lib/language'
 import { isCancellationError } from '../lib/errors'
@@ -10,7 +10,6 @@ import {
   getSubscriptionCountries,
   getSubscriptionLanguages,
   getSubscriptionOffers,
-  verifySubscriptionPayment,
 } from '../lib/subscriptionApi'
 
 type SubscriptionPlan = {
@@ -47,38 +46,13 @@ type SelectedOffer = {
   languageCode?: string
 }
 
-type RazorpayPayment = {
-  razorpay_order_id: string
-  razorpay_payment_id: string
-  razorpay_signature: string
-}
-
-type RazorpayOptions = {
-  key: string
-  order_id: string
-  amount: number
-  currency: string
-  name: string
-  description: string
-  prefill: { name: string; email: string; contact: string }
-  handler: (payment: RazorpayPayment) => void | Promise<void>
-  modal: { ondismiss: () => void }
-  theme: { color: string }
-}
-
-type RazorpayPaymentFailure = {
-  error?: { description?: string }
-}
-
-type RazorpayInstance = {
-  on: (event: 'payment.failed', handler: (result: RazorpayPaymentFailure) => void) => void
-  open: () => void
-}
-
-declare global {
-  interface Window {
-    Razorpay?: new (options: RazorpayOptions) => RazorpayInstance
-  }
+type PaymentResult = {
+  success: boolean
+  message: string
+  orderId: string
+  trackingId: string
+  amount: string
+  paymentMode: string
 }
 
 export const Route = createFileRoute('/subscription')({
@@ -138,18 +112,23 @@ const pageCopy = {
     postalCode: 'పిన్ కోడ్',
     checkoutCountry: 'దేశం',
     startingPayment: 'చెల్లింపు ప్రారంభమవుతోంది…',
-    securePayment: 'మీ చెల్లింపును Razorpay సురక్షితంగా నిర్వహిస్తుంది.',
+    securePayment: 'మీ చెల్లింపును CCAvenue సురక్షితంగా నిర్వహిస్తుంది.',
     paymentSuccess: 'చెల్లింపు విజయవంతమైంది',
+    paymentFailure: 'చెల్లింపు విఫలమైంది',
     orderConfirmed: 'మీ ఆర్డర్',
     confirmed: 'నిర్ధారించబడింది.',
+    paymentSuccessFallback: 'మీ చెల్లింపు విజయవంతంగా పూర్తయింది.',
+    paymentFailureFallback: 'మీ చెల్లింపు పూర్తి కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.',
+    orderIdLabel: 'ఆర్డర్ ID',
+    trackingIdLabel: 'ట్రాకింగ్ ID',
+    amountLabel: 'మొత్తం',
+    paymentModeLabel: 'చెల్లింపు విధానం',
+    close: 'మూసివేయండి',
     countriesUnavailable: 'సభ్యత్వాల కోసం ప్రస్తుతం క్రియాశీల దేశాలు అందుబాటులో లేవు.',
     invalidCustomerDetails: 'దయచేసి సరైన పేరు, ఇమెయిల్ చిరునామా, 7–15 అంకెల ఫోన్ నంబర్ నమోదు చేయండి.',
     invalidDeliveryAddress: 'దయచేసి పూర్తి చిరునామా, నగరం, రాష్ట్రం మరియు పిన్ కోడ్ నమోదు చేయండి.',
     pricingUnavailable: 'ఈ ప్లాన్ ధర అందుబాటులో లేదు. దయచేసి మరో ప్లాన్ ఎంచుకోండి.',
-    paymentUnavailable: 'చెల్లింపు ధృవీకరించలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.',
-    paymentFailed: 'చెల్లింపు విఫలమైంది. దయచేసి మళ్లీ ప్రయత్నించండి.',
     paymentStartFailed: 'చెల్లింపును ప్రారంభించలేకపోయాము.',
-    missingOrderDetails: 'ఆర్డర్ ID, Razorpay కీ ID, మొత్తం లేదా కరెన్సీ అందుబాటులో లేదు.',
     checkoutProgress: 'చెల్లింపు దశలు',
     plansLabel: 'సభ్యత్వ ప్లాన్‌లు',
   },
@@ -205,49 +184,26 @@ const pageCopy = {
     postalCode: 'Postal code',
     checkoutCountry: 'Country',
     startingPayment: 'Starting payment…',
-    securePayment: 'Your payment is securely handled by Razorpay.',
+    securePayment: 'Your payment is securely handled by CCAvenue.',
     paymentSuccess: 'Payment successful',
+    paymentFailure: 'Payment failed',
     orderConfirmed: 'Your order',
     confirmed: 'has been confirmed.',
+    paymentSuccessFallback: 'Your payment was completed successfully.',
+    paymentFailureFallback: 'Your payment could not be completed. Please try again.',
+    orderIdLabel: 'Order ID',
+    trackingIdLabel: 'Tracking ID',
+    amountLabel: 'Amount',
+    paymentModeLabel: 'Payment method',
+    close: 'Close',
     countriesUnavailable: 'No active countries are available for subscriptions.',
     invalidCustomerDetails: 'Enter a valid name, email address, and phone number with 7–15 digits.',
     invalidDeliveryAddress: 'Enter your full address, city, state, and postal code.',
     pricingUnavailable: 'Pricing is unavailable for this plan. Please choose another plan.',
-    paymentUnavailable: 'Unable to verify the payment.',
-    paymentFailed: 'Payment failed. Please try again.',
     paymentStartFailed: 'Unable to start the payment.',
-    missingOrderDetails: 'Order ID, Razorpay Key ID, amount, or currency is missing.',
     checkoutProgress: 'Checkout progress',
     plansLabel: 'Subscription plans',
   },
-}
-
-let razorpayScriptPromise: Promise<void> | undefined
-
-function loadRazorpay(): Promise<void> {
-  if (window.Razorpay) return Promise.resolve()
-  if (razorpayScriptPromise) return razorpayScriptPromise
-
-  razorpayScriptPromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script')
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
-    script.async = true
-    script.onload = () => {
-      if (window.Razorpay) {
-        resolve()
-      } else {
-        razorpayScriptPromise = undefined
-        reject(new Error('Razorpay Checkout did not load correctly.'))
-      }
-    }
-    script.onerror = () => {
-      razorpayScriptPromise = undefined
-      reject(new Error('Unable to load Razorpay Checkout. Please try again.'))
-    }
-    document.body.appendChild(script)
-  })
-
-  return razorpayScriptPromise
 }
 
 function formatPrice(amount: number, country?: SubscriptionCountry) {
@@ -282,14 +238,60 @@ function handleOfferImageError(event: SyntheticEvent<HTMLImageElement>) {
 
 function SubscriptionPage() {
   const { language } = useLanguage()
+  const location = useLocation()
+  const navigate = useNavigate({ from: Route.fullPath })
   const [countryId, setCountryId] = useState('')
   const [selectedTerms, setSelectedTerms] = useState<Record<number, string>>({})
   const [selectedLanguageCode, setSelectedLanguageCode] = useState('en')
   const [selectedOffer, setSelectedOffer] = useState<SelectedOffer | null>(null)
   const [isCheckingOut, setIsCheckingOut] = useState(false)
   const [checkoutError, setCheckoutError] = useState('')
-  const [successOrder, setSuccessOrder] = useState('')
+  const [paymentResult, setPaymentResult] = useState<PaymentResult | null>(null)
   const copy = pageCopy[language]
+  const popupCopy = pageCopy.en
+
+  useEffect(() => {
+    const callbackParams = [
+      'order_id',
+      'order_status',
+      'tracking_id',
+      'bank_ref_no',
+      'amount',
+      'payment_mode',
+      'failure_message',
+      'status_message',
+    ]
+    const params = new URLSearchParams(window.location.search)
+    if (!callbackParams.some((key) => params.has(key))) return
+
+    const orderStatus = params.get('order_status')?.trim()
+    const statusMessage = params.get('status_message')?.trim() || ''
+    const success = orderStatus
+      ? orderStatus.toLowerCase() === 'success'
+      : /successful/i.test(statusMessage)
+
+    setPaymentResult({
+      success,
+      message: success
+        ? pageCopy.en.paymentSuccessFallback
+        : pageCopy.en.paymentFailureFallback,
+      orderId: params.get('order_id')?.trim() || '',
+      trackingId: params.get('tracking_id')?.trim() || '',
+      amount: params.get('amount')?.trim() || '',
+      paymentMode: params.get('payment_mode')?.trim() || '',
+    })
+
+    void navigate({
+      search: (current: Record<string, unknown>) => {
+        const remaining = { ...current }
+        callbackParams.forEach((key) => {
+          delete remaining[key]
+        })
+        return remaining
+      },
+      replace: true,
+    })
+  }, [location.searchStr, navigate])
 
   const countriesQuery = useQuery<SubscriptionCountry[]>({
     queryKey: ['subscriptionCountries'],
@@ -397,9 +399,6 @@ function SubscriptionPage() {
     setCheckoutError('')
 
     try {
-      await loadRazorpay()
-      if (!window.Razorpay) throw new Error(copy.paymentStartFailed)
-
       const offerSlug = offer.Title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
       // const planId = offerSlug || `subscription-${plan.PlanName.toLowerCase().replace(/\s+/g, '-')}`
       const planId = `${plan.PlanPriceId}`
@@ -410,7 +409,7 @@ function SubscriptionPage() {
           ? 'sixMonths'
           : undefined
       const edition = getPlanEdition(offer.Title)
-      const checkout = await createSubscriptionCheckout({
+      await createSubscriptionCheckout({
         name: fullName,
         email,
         phone,
@@ -434,49 +433,6 @@ function SubscriptionPage() {
           country: getCountryName(country.countrycode),
         },
       })
-
-      if (!checkout?.orderId || !checkout?.keyId || !checkout?.amount || !checkout?.currency) {
-        throw new Error(copy.missingOrderDetails)
-      }
-
-      const razorpay = new window.Razorpay({
-        key: checkout.keyId,
-        order_id: checkout.orderId,
-        amount: checkout.amount,
-        currency: checkout.currency,
-        name: 'Swati Publications',
-        description: `${offer.Title} - ${plan.PlanName}`,
-        prefill: { name: fullName, email, contact: phone },
-        handler: async (payment: RazorpayPayment) => {
-          setIsCheckingOut(true)
-          setCheckoutError('')
-          try {
-            await verifySubscriptionPayment(payment)
-            setSuccessOrder(payment.razorpay_order_id)
-            setSelectedOffer(null)
-          } catch (error) {
-            if (!isCancellationError(error)) {
-              setCheckoutError(
-                error instanceof Error ? error.message : copy.paymentUnavailable,
-              )
-            }
-          } finally {
-            setIsCheckingOut(false)
-          }
-        },
-        modal: {
-          ondismiss: () => setIsCheckingOut(false),
-        },
-        theme: { color: '#8b1e24' },
-      })
-
-      razorpay.on('payment.failed', (result: RazorpayPaymentFailure) => {
-        setCheckoutError(
-          result.error?.description || copy.paymentFailed,
-        )
-        setIsCheckingOut(false)
-      })
-      razorpay.open()
     } catch (error) {
       if (!isCancellationError(error)) {
         setCheckoutError(error instanceof Error ? error.message : copy.paymentStartFailed)
@@ -487,6 +443,72 @@ function SubscriptionPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-6 py-1 sm:space-y-6 sm:py-3">
+      {paymentResult && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/50 p-4">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="payment-result-title"
+            className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl"
+          >
+            <div className="flex items-start gap-4">
+              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
+                paymentResult.success ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+              }`}>
+                {paymentResult.success
+                  ? <Check className="h-6 w-6" />
+                  : <X className="h-6 w-6" />}
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 id="payment-result-title" className="font-sans text-xl font-bold text-stone-900">
+                  {paymentResult.success ? popupCopy.paymentSuccess : popupCopy.paymentFailure}
+                </h2>
+                <p className="mt-2 break-words text-sm leading-6 text-stone-600">
+                  {paymentResult.message}
+                </p>
+              </div>
+            </div>
+
+            {(paymentResult.orderId || paymentResult.trackingId || paymentResult.amount || paymentResult.paymentMode) && (
+              <dl className="mt-5 space-y-2 rounded-lg bg-stone-50 p-4 text-sm">
+                {paymentResult.orderId && (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-stone-500">{popupCopy.orderIdLabel}</dt>
+                    <dd className="break-all text-right font-medium text-stone-800">{paymentResult.orderId}</dd>
+                  </div>
+                )}
+                {paymentResult.trackingId && (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-stone-500">{popupCopy.trackingIdLabel}</dt>
+                    <dd className="break-all text-right font-medium text-stone-800">{paymentResult.trackingId}</dd>
+                  </div>
+                )}
+                {paymentResult.amount && (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-stone-500">{popupCopy.amountLabel}</dt>
+                    <dd className="text-right font-medium text-stone-800">{paymentResult.amount}</dd>
+                  </div>
+                )}
+                {paymentResult.paymentMode && (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-stone-500">{popupCopy.paymentModeLabel}</dt>
+                    <dd className="text-right font-medium text-stone-800">{paymentResult.paymentMode}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setPaymentResult(null)}
+              className="mt-6 w-full rounded-md bg-brand-crimson px-4 py-2.5 font-sans text-sm font-bold text-white hover:bg-brand-darkRed"
+            >
+              {popupCopy.close}
+            </button>
+          </section>
+        </div>
+      )}
+
       {!selectedOffer && (
         <>
           <section className="overflow-hidden rounded-2xl border border-[#e5c9a7] border-l-[7px] bg-gradient-to-br from-white via-white to-[#fff7ed] px-4 py-2 shadow-sm sm:px-6 sm:py-2 lg:px-8">
@@ -847,15 +869,6 @@ function SubscriptionPage() {
         <p role="status" className="text-sm text-amber-800">
           భాషల జాబితాను లోడ్ చేయలేకపోయాము: {languagesQuery.error.message}
         </p>
-      )}
-
-      {successOrder && (
-        <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900">
-          <h2 className="font-telugu text-lg font-bold">{copy.paymentSuccess}</h2>
-          <p className="mt-1 text-sm">
-            {copy.orderConfirmed} {successOrder} {copy.confirmed}
-          </p>
-        </div>
       )}
 
         {/* <section className="rounded-2xl border border-stone-200 bg-white p-6 sm:p-8">
