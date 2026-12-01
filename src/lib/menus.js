@@ -1,6 +1,4 @@
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '') ||
-  'https://swati-webapi-fhhjgcejfxhygre5.centralindia-01.azurewebsites.net/api'
+import { API_BASE_URL } from './apiBaseUrl'
 
 function extractMenus(payload) {
   if (Array.isArray(payload)) return payload

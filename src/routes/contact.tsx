@@ -5,10 +5,8 @@ import { useState, type FormEvent } from 'react'
 import aboutUsImage from '../assets/aboutus_img.png'
 import { useLanguage } from '../lib/language'
 import { isCancellationError } from '../lib/errors'
+import { API_BASE_URL } from '../lib/apiBaseUrl'
  import { getContactEmailDetails, submitContactEnquiry } from '../lib/subscriptionApi'
-const API_BASE_URL = 
-  import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '') ||
-  'https://swati-webapi-fhhjgcejfxhygre5.centralindia-01.azurewebsites.net/api'
 type ContactEmailDetail = {
   id: number
   description: string
