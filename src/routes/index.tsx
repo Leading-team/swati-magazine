@@ -266,11 +266,7 @@ function IndexComponent() {
                 : '43 ఏళ్లుగా తెలుగు కుటుంబాలతో కలిసి...'}
             </p>
             <p className="mt-3 font-telugu text-sm leading-6 text-stone-600">
-              {isEnglish ? 'Your favourite issues, every month.' : 'ఇష్టమైన సంచికలు ప్రతినెలా.'}
-              <br />
-              {isEnglish
-                ? 'Get the Swati print edition delivered to your home.'
-                : 'స్వాతి ప్రింట్ సంచికను మీ ఇంటికి పంపండి.'}
+              {isEnglish ? 'Swathi Saparivara monthly magazines will be sent to your home.' : 'స్వాతి సపరివార, మాస పత్రికలను మీ ఇంటికి పంపబడును.'}
             </p>
           </div>
 

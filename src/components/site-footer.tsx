@@ -40,7 +40,7 @@ export function SiteFooter() {
         <div className="text-center font-telugu text-3xl font-bold leading-tight sm:justify-self-end sm:text-right">
           స్వాతి
           <span className="mt-1 block text-xs font-medium tracking-wide text-red-100">
-            సప్తాహిక పత్రిక
+            స్వాతి సచిత్ర సపరివార పత్రిక
           </span>
         </div>
       </div>
