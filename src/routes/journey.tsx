@@ -91,18 +91,24 @@ const journeyBiographies = [
   {
     name: "వేమూరి బలరామ్",
     nameEnglish: "Vemuri Balaram",
-    biography:
-      "రైతు కుటుంబ నేపథ్యం నుండి వచ్చి, పత్రికా సాహిత్యరంగంలోను ఒడిసిపట్టి, ఎదురీది స్వాతి విజేతగా నిలిచిన సాహసి. పాఠకుల నాడి తెలుసుకుని, వారికి షడ్రుచులు పంచిన సంపాదకుడు. సంపాదక సంవత్సరాలలో జాతీయ రికార్డు, తెలుగు పత్రికారంగంలో సర్క్యులేషన్ రికార్డులు సొంతం చేసుకున్నవారు. ప్రతి పేజి ప్రత్యేకం, ప్రతి సంచిక ప్రత్యేక సంచికగా తీర్చిదిద్దిన శ్రమ జీవి. నేపథ్యం లేకున్నా సాహితీరంగాన్ని మధించినవాడు పాఠకుల నాడి తెలిసిన సాహితీ వైద్యుడు. తెలుగు వార పత్రికకు కొత్త రూపమిచ్చిన సాహిత్య శిల్పి. పాఠకదేవుళ్ళకు సరికొత్త రుచులు పంచిన సంపాదకుడు. సంపాదక సంవత్సరాలలో జాతీయ రికార్డు. సపరివార పత్రికకే సృష్టికర్త.",
-    biographyEnglish:
-      "Coming from a farming family, he overcame challenges in literary journalism and made Swati a success. An editor who understood readers' pulse and offered them a rich variety of reading, he set national and circulation records in Telugu journalism during his tenure. A tireless worker, he made every page distinctive and every issue a special edition. Though he had no literary background, he immersed himself in literature and became a literary physician who understood readers' pulse. He was a literary craftsman who gave the Telugu weekly a new form, an editor who brought fresh delights to his devoted readers, and the creator of the family magazine.",
+    biography: [
+      "రైతు కుటుంబ నేపథ్యం నుండి వచ్చి, పత్రికా సాహిత్యరంగంలోను ఒడిసిపట్టి, ఎదురీది స్వాతి విజేతగా నిలిచిన సాహసి. పాఠకుల నాడి తెలుసుకుని, వారికి షడ్రుచులు పంచిన సంపాదకుడు. సంపాదక సంవత్సరాలలో జాతీయ రికార్డు, తెలుగు పత్రికారంగంలో సర్క్యులేషన్ రికార్డులు సొంతం చేసుకున్నవారు.",
+      "ప్రతి పేజి ప్రత్యేకం, ప్రతి సంచిక ప్రత్యేక సంచికగా తీర్చిదిద్దిన శ్రమ జీవి. నేపథ్యం లేకున్నా సాహితీరంగాన్ని మధించినవాడు పాఠకుల నాడి తెలిసిన సాహితీ వైద్యుడు. తెలుగు వార పత్రికకు కొత్త రూపమిచ్చిన సాహిత్య శిల్పి. పాఠకదేవుళ్ళకు సరికొత్త రుచులు పంచిన సంపాదకుడు. సంపాదక సంవత్సరాలలో జాతీయ రికార్డు. సపరివార పత్రికకే సృష్టికర్త.",
+    ],
+    biographyEnglish: [
+      "Coming from a farming family, he overcame challenges in literary journalism and made Swati a success. An editor who understood readers' pulse and offered them a rich variety of reading, he set national and circulation records in Telugu journalism during his tenure.",
+      "A tireless worker, he made every page distinctive and every issue a special edition. Though he had no literary background, he immersed himself in literature and became a literary physician who understood readers' pulse. He was a literary craftsman who gave the Telugu weekly a new form, an editor who brought fresh delights to his devoted readers, and the creator of the family magazine.",
+    ],
   },
   {
     name: "మణిచందన",
     nameEnglish: "Mani Chandana",
-    biography:
+    biography: [
       "నవతరం ప్రతినిధిగా, కొత్తతరం కోరుకునే అంశాలను పత్రికలోకి ప్రవేశపెట్టిన తగిన అసోసియేట్. మహిళా సాధికారత, కుటుంబ బాధ్యత, ఆరోగ్య అంశాలు, మణి మకుటం చేసింది. ప్రతిక లక్ష్యం, పాఠకుల మనసులను అర్థచేసుకుని, అలరించే శీర్షికలను సృష్టించిన ఉపసంపాదకురాలు.",
-    biographyEnglish:
+    ],
+    biographyEnglish: [
       "As a voice for a new generation, she introduced topics that younger readers wanted to see in the magazine. As an associate editor, she brought women's empowerment, family responsibilities, and health into focus. Understanding the magazine's purpose and its readers, she created engaging features as an assistant editor.",
+    ],
   },
 ]
 
@@ -348,6 +354,10 @@ function JourneyPage() {
           >
             {images.slice(0, journeyBiographies.length).map((image, index) => {
               const biography = journeyBiographies[index]
+              const paragraphs =
+                language === "en"
+                  ? biography.biographyEnglish
+                  : biography.biography
               return (
                 <article
                   key={`${image.src}-${index}`}
@@ -370,11 +380,14 @@ function JourneyPage() {
                     <h2 className="border-l-4 border-brand-crimson pl-3 font-serif text-lg font-bold text-stone-900 sm:text-xl">
                       {language === "en" ? biography.nameEnglish : biography.name}
                     </h2>
-                    <p className="text-sm leading-7 text-stone-700 sm:text-base">
-                      {language === "en"
-                        ? biography.biographyEnglish
-                        : biography.biography}
-                    </p>
+                    {paragraphs.map((paragraph, paragraphIndex) => (
+                      <p
+                        key={paragraphIndex}
+                        className="indent-8 text-justify text-sm leading-7 text-stone-700 sm:text-base"
+                      >
+                        {paragraph}
+                      </p>
+                    ))}
                   </div>
                 </article>
               )
