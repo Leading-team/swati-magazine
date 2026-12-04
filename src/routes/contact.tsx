@@ -7,6 +7,7 @@ import { useLanguage } from '../lib/language'
 import { isCancellationError } from '../lib/errors'
 import { API_BASE_URL } from '../lib/apiBaseUrl'
  import { getContactEmailDetails, submitContactEnquiry } from '../lib/subscriptionApi'
+import { siteDetails } from '../data/site-details'
 type ContactEmailDetail = {
   id: number
   description: string
@@ -18,19 +19,19 @@ const fallbackContacts: ContactEmailDetail[] = [
   {
     id: 1,
     description: 'మాతో ప్రకటన చేయండి',
-    email: 'swatipublication2026@gmail.com',
+    email: siteDetails.contactEmail,
     active: true,
   },
   {
     id: 2,
     description: 'మాతో చేరండి',
-    email: 'swatipublication2026@gmail.com',
+    email: siteDetails.contactEmail,
     active: true,
   },
   {
     id: 3,
     description: 'ఇతర విచారణలు',
-    email: 'swatipublication2026@gmail.com',
+    email: siteDetails.contactEmail,
     active: true,
   },
 ]
@@ -77,8 +78,8 @@ const copy = {
     title: 'Contact Us',
     heading: 'Send us a message',
     description: 'Fill out the form below and we will get back to you as soon as possible.',
+    address: 'Address',
     contact: 'Contact us',
-    contactPrompt: 'Choose the right team for your enquiry.',
     fullName: 'Full Name',
     email: 'Email Address',
     phone: 'Phone Number',
@@ -102,8 +103,8 @@ const copy = {
     title: 'సంప్రదించండి',
     heading: 'మాకు సందేశం పంపండి',
     description: 'క్రింది వివరాలతో ఫారమ్ నింపండి. వీలైనంత త్వరగా మిమ్మల్ని సంప్రదిస్తాము.',
+    address: 'చిరునామా',
     contact: 'మమ్మల్ని సంప్రదించండి',
-    contactPrompt: 'మీ విచారణకు సరైన విభాగాన్ని ఎంచుకోండి.',
     fullName: 'పూర్తి పేరు',
     email: 'ఇమెయిల్ చిరునామా',
     phone: 'ఫోన్ నంబర్',
@@ -373,15 +374,20 @@ setSuccessMessage('');
           </div>
           <div className="grid gap-6 border-t border-[#e7dfd4] p-5 sm:grid-cols-2 sm:p-7">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-crimson">
-                {language === 'en' ? 'OUR CONTACTS' : 'సంప్రదింపు వివరాలు'}
-              </p>
+
+              <h2 className="mt-2 font-serif text-lg font-bold text-brand-crimson">
+                {text.address}
+              </h2>
+              <address className="not-italic text-sm leading-6 text-stone-600">
+                {siteDetails.officeAddress.map((line) => (
+                  <span key={line} className="block">{line}</span>
+                ))}
+              </address>
+            </div>
+            <div className="space-y-3">
               <h2 className="mt-2 font-serif text-lg font-bold text-brand-crimson">
                 {text.contact}
               </h2>
-              <p className="mt-1 text-sm leading-6 text-stone-600">{text.contactPrompt}</p>
-            </div>
-            <div className="space-y-3">
               {contacts.map((contact) => {
                 const label = enquiryOptions.find((option) => option.contactId === contact.id)
                 const Icon = contact.id === 1 ? Megaphone : contact.id === 2 ? Users : Mail

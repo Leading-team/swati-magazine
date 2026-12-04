@@ -16,6 +16,7 @@ import { Route as EditionsRouteImport } from './routes/editions'
 import { Route as InspirationsRouteImport } from './routes/inspirations'
 import { Route as JourneyRouteImport } from './routes/journey'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as RefundAndCancellationRouteImport } from './routes/refund-and-cancellation'
 import { Route as SpecialRouteImport } from './routes/special'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as TermsAndConditionsRouteImport } from './routes/terms-and-conditions'
@@ -55,6 +56,11 @@ const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   path: '/privacy-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RefundAndCancellationRoute = RefundAndCancellationRouteImport.update({
+  id: '/refund-and-cancellation',
+  path: '/refund-and-cancellation',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SpecialRoute = SpecialRouteImport.update({
   id: '/special',
   path: '/special',
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/inspirations': typeof InspirationsRoute
   '/journey': typeof JourneyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-and-cancellation': typeof RefundAndCancellationRoute
   '/special': typeof SpecialRoute
   '/subscription': typeof SubscriptionRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/inspirations': typeof InspirationsRoute
   '/journey': typeof JourneyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-and-cancellation': typeof RefundAndCancellationRoute
   '/special': typeof SpecialRoute
   '/subscription': typeof SubscriptionRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/inspirations': typeof InspirationsRoute
   '/journey': typeof JourneyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-and-cancellation': typeof RefundAndCancellationRoute
   '/special': typeof SpecialRoute
   '/subscription': typeof SubscriptionRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
@@ -118,6 +127,7 @@ export interface FileRouteTypes {
     | '/inspirations'
     | '/journey'
     | '/privacy-policy'
+    | '/refund-and-cancellation'
     | '/special'
     | '/subscription'
     | '/terms-and-conditions'
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
     | '/inspirations'
     | '/journey'
     | '/privacy-policy'
+    | '/refund-and-cancellation'
     | '/special'
     | '/subscription'
     | '/terms-and-conditions'
@@ -142,6 +153,7 @@ export interface FileRouteTypes {
     | '/inspirations'
     | '/journey'
     | '/privacy-policy'
+    | '/refund-and-cancellation'
     | '/special'
     | '/subscription'
     | '/terms-and-conditions'
@@ -155,6 +167,7 @@ export interface RootRouteChildren {
   InspirationsRoute: typeof InspirationsRoute
   JourneyRoute: typeof JourneyRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  RefundAndCancellationRoute: typeof RefundAndCancellationRoute
   SpecialRoute: typeof SpecialRoute
   SubscriptionRoute: typeof SubscriptionRoute
   TermsAndConditionsRoute: typeof TermsAndConditionsRoute
@@ -211,6 +224,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/refund-and-cancellation': {
+      id: '/refund-and-cancellation'
+      path: '/refund-and-cancellation'
+      fullPath: '/refund-and-cancellation'
+      preLoaderRoute: typeof RefundAndCancellationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/special': {
       id: '/special'
       path: '/special'
@@ -243,6 +263,7 @@ const rootRouteChildren: RootRouteChildren = {
   InspirationsRoute: InspirationsRoute,
   JourneyRoute: JourneyRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
+  RefundAndCancellationRoute: RefundAndCancellationRoute,
   SpecialRoute: SpecialRoute,
   SubscriptionRoute: SubscriptionRoute,
   TermsAndConditionsRoute: TermsAndConditionsRoute,

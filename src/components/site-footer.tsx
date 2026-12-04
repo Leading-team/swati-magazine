@@ -47,11 +47,17 @@ export function SiteFooter() {
 
       <div className="px-5 pb-2 text-center text-xs text-red-100/80">
         <nav aria-label="Legal" className="mb-2 flex justify-center gap-5">
-          <Link to="/privacy-policy" className="hover:text-white hover:underline">
+          <Link to="/privacy-policy" className="font-bold uppercase hover:text-white hover:underline">
             Privacy Policy
           </Link>
-          <Link to="/terms-and-conditions" className="hover:text-white hover:underline">
+          <Link to="/terms-and-conditions" className="font-bold uppercase hover:text-white hover:underline">
             Terms and Conditions
+          </Link>
+          <Link to="/refund-and-cancellation" className="font-bold uppercase hover:text-white hover:underline">
+            Refund and Cancellation
+          </Link>
+          <Link to="/about" className="font-bold uppercase hover:text-white hover:underline">
+            About Us
           </Link>
         </nav>
         © 2026 Swati Publications. All rights reserved.

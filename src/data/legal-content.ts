@@ -1,3 +1,5 @@
+import { siteDetails } from './site-details'
+
 export const termsAndConditionsContent = [
   {
     "text": "Visitors are cautioned to read all the terms and conditions under which they can access the Swati Portal/ Swati website. Only visitors agreeing to these terms and conditions may access the Site for viewing content or availing any of the free or paid services offered by the Site and/or its partners, affiliates, advertisers, franchisees, agents, agencies, etc.",
@@ -634,4 +636,263 @@ export const privacyPolicyContent = [
     "text": "ANDHRA PRADESH, INDIA.",
     "heading": true
   }
+] as const;
+
+export const refundAndCancellationContent = [
+  { text: "Swati Publications", heading: true },
+  { text: `Effective Date: ${siteDetails.effectiveDate}`, heading: false },
+  {
+    text: "This Refund, Cancellation and Subscription Policy (“Policy”) governs all purchases, subscriptions and transactions made through the official website of Swati Publications (“Swati”, “we”, “us” or “our”).",
+    heading: false
+  },
+  {
+    text: "Swati Publications may offer and sell a range of products and services through its website, including weekly and monthly magazine editions, periodical subscriptions, books, publications, digital content and other literary, editorial or informational products.",
+    heading: false
+  },
+  {
+    text: "By placing an order or purchasing any product or subscription through our website, you agree to the terms set out in this Policy.",
+    heading: false
+  },
+  { text: "1. Products and Subscription Plans", heading: true },
+  {
+    text: "Swati Publications may offer the following products and services through its website:",
+    heading: false
+  },
+  {
+    text: "a. Individual purchases of weekly and monthly editions of Swati magazine;",
+    heading: false
+  },
+  { text: "b. Half-yearly and annual magazine subscriptions;", heading: false },
+  { text: "c. Books, publications and other printed materials;", heading: false },
+  {
+    text: "d. Digital publications, electronic books and other digital content; and",
+    heading: false
+  },
+  {
+    text: "e. Any other products, content or services that may be introduced by Swati Publications from time to time.",
+    heading: false
+  },
+  {
+    text: "The terms applicable to each product, subscription or service shall be as specified at the time of purchase.",
+    heading: false
+  },
+  { text: "2. Cancellation of Individual Orders", heading: true },
+  {
+    text: "2.1. Customers may request cancellation of an individual order, provided the cancellation request is received before the order has been processed, packaged or dispatched.",
+    heading: false
+  },
+  {
+    text: "2.2. Once an order has been processed or dispatched, it cannot ordinarily be cancelled.",
+    heading: false
+  },
+  {
+    text: "2.3. Any cancellation request must be communicated to Swati Publications through the contact details provided on the website, along with the relevant order number and registered contact details.",
+    heading: false
+  },
+  {
+    text: "2.4. Where a cancellation request is accepted, the eligible amount shall be refunded in accordance with the refund procedure set out in this Policy.",
+    heading: false
+  },
+  { text: "3. Cancellation of Magazine Subscriptions", heading: true },
+  {
+    text: "3.1. Subscribers may request cancellation of their half-yearly or annual magazine subscriptions by submitting a written request to Swati Publications.",
+    heading: false
+  },
+  {
+    text: "3.2. Cancellation shall ordinarily apply prospectively and shall not affect magazine issues that have already been delivered or dispatched.",
+    heading: false
+  },
+  {
+    text: "3.3. Where a subscriber requests cancellation after commencement of the subscription, any refund shall be determined based on the unfulfilled portion of the subscription, subject to verification of the subscription status and issues already supplied.",
+    heading: false
+  },
+  {
+    text: "3.4. Where Swati Publications is unable to continue publication or delivery of the magazine during the subscription period, the subscriber shall be entitled to an appropriate remedy, including a proportionate refund for the unfulfilled portion of the subscription.",
+    heading: false
+  },
+  {
+    text: "3.5. Unless expressly stated otherwise at the time of purchase, subscriptions shall not automatically renew upon expiry. Subscribers may renew their subscriptions by placing a fresh order through the website.",
+    heading: false
+  },
+  { text: "4. Refund Eligibility", heading: true },
+  {
+    text: "Refunds shall be considered in the following circumstances:",
+    heading: false
+  },
+  {
+    text: "a. Duplicate Payments: Where a customer has inadvertently made multiple payments for the same order or subscription.",
+    heading: false
+  },
+  {
+    text: "b. Failed Transactions: Where payment has been deducted from the customer’s account but the order or subscription has not been successfully generated.",
+    heading: false
+  },
+  {
+    text: "c. Non-Delivery: Where a product or magazine issue has not been delivered due to an error attributable to Swati Publications or its delivery arrangements, and the product cannot reasonably be re-delivered.",
+    heading: false
+  },
+  {
+    text: "d. Damaged or Defective Products: Where a book, magazine or other physical product is delivered in a materially damaged or unusable condition.",
+    heading: false
+  },
+  {
+    text: "e. Incorrect Delivery: Where an incorrect edition, product or quantity has been delivered due to an error attributable to Swati Publications.",
+    heading: false
+  },
+  {
+    text: "f. Discontinuation of Subscription: Where Swati Publications is unable to fulfil the remaining subscription period.",
+    heading: false
+  },
+  {
+    text: "g. Digital Content Access Failure: Where a customer has successfully made payment but is unable to access or download the purchased digital content due to a technical issue attributable to Swati Publications, and the issue cannot reasonably be resolved.",
+    heading: false
+  },
+  {
+    text: "Refund requests falling within the above circumstances shall be examined on a case-by-case basis.",
+    heading: false
+  },
+  { text: "5. Non-Refundable Circumstances", heading: true },
+  {
+    text: "Refunds shall ordinarily not be provided in the following circumstances:",
+    heading: false
+  },
+  {
+    text: "a. Where a magazine, book or other physical product has been successfully delivered in accordance with the order placed.",
+    heading: false
+  },
+  {
+    text: "b. Where a customer changes their mind after the order has been processed or dispatched.",
+    heading: false
+  },
+  {
+    text: "c. Where delivery has failed due to incorrect or incomplete address details provided by the customer.",
+    heading: false
+  },
+  {
+    text: "d. Where a customer is unavailable to receive the delivery despite reasonable delivery attempts.",
+    heading: false
+  },
+  {
+    text: "e. Where the relevant magazine issues or subscription benefits have already been supplied or availed.",
+    heading: false
+  },
+  {
+    text: "f. In the case of digital content, where access has been successfully provided or the content has been downloaded or accessed by the customer, except where a refund is required under applicable law or due to a defect or failure attributable to Swati Publications.",
+    heading: false
+  },
+  {
+    text: "This clause shall not limit any refund or other rights available to consumers under applicable law.",
+    heading: false
+  },
+  { text: "6. Reporting Non-Delivery or Damaged Products", heading: true },
+  {
+    text: "6.1. Any complaint regarding non-delivery, damaged products, missing issues, incorrect deliveries or inability to access purchased digital content should be communicated to Swati Publications within seven (7) days from the expected delivery date, receipt of the relevant product or attempted access, as applicable.",
+    heading: false
+  },
+  {
+    text: "6.2. The complaint should include the customer’s name, registered mobile number or email address, order or subscription reference number and, wherever applicable, photographs, screenshots or other supporting evidence.",
+    heading: false
+  },
+  {
+    text: "6.3. Upon verification, Swati Publications may arrange for a replacement product, re-dispatch the undelivered issue, restore access to digital content or process an eligible refund.",
+    heading: false
+  },
+  { text: "7. Refund Processing", heading: true },
+  {
+    text: "7.1. All approved refunds shall ordinarily be initiated within seven (7) to ten (10) business days from the date of approval.",
+    heading: false
+  },
+  {
+    text: "7.2. Refunds shall be processed through the original payment method, wherever technically feasible.",
+    heading: false
+  },
+  {
+    text: "7.3. The actual time taken for the refunded amount to reflect in the customer’s account may vary depending on the customer’s bank, card issuer, payment gateway or other payment service provider.",
+    heading: false
+  },
+  {
+    text: "7.4. Swati Publications shall not be responsible for delays attributable to banks, payment gateways or other third-party financial institutions, provided the refund has been duly initiated.",
+    heading: false
+  },
+  { text: "8. Change of Address and Delivery Details", heading: true },
+  {
+    text: "Customers are responsible for ensuring that their name, contact number and delivery address are accurate and complete at the time of placing an order or subscribing.",
+    heading: false
+  },
+  {
+    text: "Any request for a change in delivery address must be communicated to Swati Publications before dispatch of the relevant product.",
+    heading: false
+  },
+  {
+    text: "Swati Publications shall not be responsible for non-delivery or delays arising from incorrect or incomplete information furnished by the customer.",
+    heading: false
+  },
+  { text: "9. Modification or Withdrawal of Products and Services", heading: true },
+  {
+    text: "Swati Publications reserves the right to modify, suspend, discontinue or withdraw any product, publication, subscription plan, digital content or service offered through its website, subject to applicable law.",
+    heading: false
+  },
+  {
+    text: "Where any such modification or discontinuation materially affects an existing paid order or subscription, Swati Publications shall take reasonable steps to communicate the change to affected customers and provide an appropriate remedy, including a replacement, alternative product or proportionate refund, as applicable.",
+    heading: false
+  },
+  { text: "10. Contact and Grievance Redressal", heading: true },
+  {
+    text: "For subscription cancellations, refund requests, delivery complaints or any other queries relating to this Policy, customers may contact:",
+    heading: false
+  },
+  { text: "Swati Publications", heading: true },
+  { text: `Email: ${siteDetails.contactEmail}`, heading: false },
+  { text: `Contact Number: ${siteDetails.contactPhone}`, heading: false },
+  { text: `Address: ${siteDetails.officeAddress.join(' ')}`, heading: false },
+  {
+    text: "All complaints shall be reviewed and addressed within a reasonable period in accordance with applicable laws.",
+    heading: false
+  },
+  { text: "11. Governing Law", heading: true },
+  {
+    text: "This Policy shall be governed by and interpreted in accordance with the laws of India, including the Consumer Protection Act, 2019, the Consumer Protection (E-Commerce) Rules, 2020, as amended from time to time, and other applicable laws and regulations.",
+    heading: false
+  },
+  {
+    text: "Nothing contained in this Policy shall exclude, restrict or override any statutory rights or remedies available to consumers under applicable Indian law.",
+    heading: false
+  },
+  { text: "12. Amendments to this Policy", heading: true },
+  {
+    text: "Swati Publications reserves the right to amend or update this Policy from time to time. Any revised version shall be published on the official website and shall become effective from the date of publication.",
+    heading: false
+  },
+  { text: `Last Updated: ${siteDetails.updatedDate}`, heading: false },
+] as const;
+
+export const aboutUsContent = [
+  {
+    text: "SWATI, owned and published by Swati Publications, is one of the most recognised and widely circulated Telugu-language magazine publications, with both weekly and monthly editions reaching readers across the Telugu-speaking states and Telugu communities around the world.",
+    heading: false
+  },
+  {
+    text: "Since its inception in 1970, SWATI has enjoyed a remarkable journey spanning over five decades, winning the hearts and trust of generations of Telugu readers. With a readership of 39.59 lakh and a weekly circulation of up to 2 lakh copies, SWATI has earned the distinction of being the largest circulated Telugu weekly and monthly magazine, a position it has proudly maintained over the years.",
+    heading: false
+  },
+  {
+    text: "SWATI brings together a diverse collection of articles, short stories, literary works, features, informative content and regular magazine sections, offering something for every member of the family—from children and young adults to parents and grandparents. Its thoughtfully curated Telugu content, quality journalism and reader-focused approach have established it as a trendsetter in Telugu magazine publishing.",
+    heading: false
+  },
+  {
+    text: "Available in convenient physical print editions, each weekly and monthly issue features its own cover, edition details and a selection of content reflecting the respective publication period. SWATI is designed for readers who enjoy quality Telugu reading, whether at home, during their leisure time, or as part of their personal and family reading collections. Its editions also find a place in libraries, reading spaces and Telugu-speaking households.",
+    heading: false
+  },
+  {
+    text: "For millions of readers, being a SWATI reader is more than a reading habit—it represents a longstanding association built on trust, familiarity and a shared appreciation for Telugu language and literature. A SWATI subscription is a reflection of a family’s commitment to quality reading and its connection with Telugu literary and cultural traditions.",
+    heading: false
+  },
+  {
+    text: "For over five decades, Swati Publications has carried forward the legacy of SWATI, remaining committed to informing, entertaining and inspiring Telugu readers across generations and geographical boundaries.",
+    heading: false
+  },
+  {
+    text: "SWATI – A Legacy of Reading. A Tradition of Trust. The Pride of Telugu Publishing.",
+    heading: true
+  },
 ] as const;

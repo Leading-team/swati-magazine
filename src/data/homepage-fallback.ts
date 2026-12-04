@@ -1,3 +1,5 @@
+import { siteDetails } from './site-details'
+
 export type ContactEmailDetail = {
   id: number
   description: string
@@ -39,19 +41,19 @@ export const fallbackContactDetails: ContactEmailDetail[] = [
   {
     id: 1,
     description: 'మాతో ప్రకటన చేయండి',
-    email: 'swatipublication2026@gmail.com',
+    email: siteDetails.contactEmail,
     active: true,
   },
   {
     id: 2,
     description: 'మాతో చేరండి',
-    email: 'swatipublication2026@gmail.com',
+    email: siteDetails.contactEmail,
     active: true,
   },
   {
     id: 3,
     description: 'ఇతర విచారణలు',
-    email: 'swatipublication2026@gmail.com',
+    email: siteDetails.contactEmail,
     active: true,
   },
 ]

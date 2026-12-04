@@ -399,8 +399,6 @@ function SubscriptionPage() {
     setCheckoutError('')
 
     try {
-      const offerSlug = offer.Title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-      // const planId = offerSlug || `subscription-${plan.PlanName.toLowerCase().replace(/\s+/g, '-')}`
       const planId = `${plan.PlanPriceId}`
       const normalizedPlanName = plan.PlanName.toLowerCase()
       const term = normalizedPlanName.includes('year')
@@ -414,7 +412,7 @@ function SubscriptionPage() {
         email,
         phone,
         planId,
-        planSlug: offerSlug || planId,
+        planSlug: planId,
         amount,
         countryCode: country.countrycode?.trim(),
         ...(hasCourier && edition
