@@ -87,6 +87,25 @@ type NavigationMenu = {
   to: string
 }
 
+const journeyBiographies = [
+  {
+    name: "వేమూరి బలరామ్",
+    nameEnglish: "Vemuri Balaram",
+    biography:
+      "రైతు కుటుంబ నేపథ్యం నుండి వచ్చి, పత్రికా సాహిత్యరంగంలోను ఒడిసిపట్టి, ఎదురీది స్వాతి విజేతగా నిలిచిన సాహసి. పాఠకుల నాడి తెలుసుకుని, వారికి షడ్రుచులు పంచిన సంపాదకుడు. సంపాదక సంవత్సరాలలో జాతీయ రికార్డు, తెలుగు పత్రికారంగంలో సర్క్యులేషన్ రికార్డులు సొంతం చేసుకున్నవారు. ప్రతి పేజి ప్రత్యేకం, ప్రతి సంచిక ప్రత్యేక సంచికగా తీర్చిదిద్దిన శ్రమ జీవి. నేపథ్యం లేకున్నా సాహితీరంగాన్ని మధించినవాడు పాఠకుల నాడి తెలిసిన సాహితీ వైద్యుడు. తెలుగు వార పత్రికకు కొత్త రూపమిచ్చిన సాహిత్య శిల్పి. పాఠకదేవుళ్ళకు సరికొత్త రుచులు పంచిన సంపాదకుడు. సంపాదక సంవత్సరాలలో జాతీయ రికార్డు. సపరివార పత్రికకే సృష్టికర్త.",
+    biographyEnglish:
+      "Coming from a farming family, he overcame challenges in literary journalism and made Swati a success. An editor who understood readers' pulse and offered them a rich variety of reading, he set national and circulation records in Telugu journalism during his tenure. A tireless worker, he made every page distinctive and every issue a special edition. Though he had no literary background, he immersed himself in literature and became a literary physician who understood readers' pulse. He was a literary craftsman who gave the Telugu weekly a new form, an editor who brought fresh delights to his devoted readers, and the creator of the family magazine.",
+  },
+  {
+    name: "మణిచందన",
+    nameEnglish: "Mani Chandana",
+    biography:
+      "నవతరం ప్రతినిధిగా, కొత్తతరం కోరుకునే అంశాలను పత్రికలోకి ప్రవేశపెట్టిన తగిన అసోసియేట్. మహిళా సాధికారత, కుటుంబ బాధ్యత, ఆరోగ్య అంశాలు, మణి మకుటం చేసింది. ప్రతిక లక్ష్యం, పాఠకుల మనసులను అర్థచేసుకుని, అలరించే శీర్షికలను సృష్టించిన ఉపసంపాదకురాలు.",
+    biographyEnglish:
+      "As a voice for a new generation, she introduced topics that younger readers wanted to see in the magazine. As an associate editor, she brought women's empowerment, family responsibilities, and health into focus. Understanding the magazine's purpose and its readers, she created engaging features as an assistant editor.",
+  },
+]
+
 function JourneyPage() {
   const { language } = useLanguage()
   const menusQuery = useQuery<NavigationMenu[]>({
@@ -95,9 +114,23 @@ function JourneyPage() {
     retry: false,
     staleTime: 5 * 60 * 1000,
   })
-  const journeyMenu = menusQuery.data?.find(
+  const fallbackMenusQuery = useQuery<NavigationMenu[]>({
+    queryKey: ["menus", "te"],
+    queryFn: ({ signal }) => getAllMenus({ language: "te", signal }),
+    enabled: language === "en",
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+  })
+  const localizedJourneyMenu = menusQuery.data?.find(
     (menu) => menu.to.replace(/\/+$/, "") === "/journey",
   )
+  const fallbackJourneyMenu = fallbackMenusQuery.data?.find(
+    (menu) => menu.to.replace(/\/+$/, "") === "/journey",
+  )
+  const journeyMenu =
+    language === "en"
+      ? fallbackJourneyMenu || localizedJourneyMenu
+      : localizedJourneyMenu
   const journeySectionsQuery = useQuery<MenuSectionResponse[]>({
     queryKey: ["menuSections", journeyMenu?.id, language],
     queryFn: ({ signal }) => {
@@ -106,7 +139,9 @@ function JourneyPage() {
       }
       return getMenuSectionsById(journeyMenu.id, { language, signal })
     },
-    enabled: journeyMenu?.id != null,
+    enabled:
+      journeyMenu?.id != null &&
+      (language !== "en" || fallbackMenusQuery.isSuccess || fallbackMenusQuery.isError),
     retry: false,
     staleTime: 5 * 60 * 1000,
   })
@@ -300,27 +335,50 @@ function JourneyPage() {
             {journeySectionsQuery.error?.message || menusQuery.error?.message}
           </p>
         )} */}
-        {menusQuery.isLoading || journeySectionsQuery.isLoading ? (
+        {menusQuery.isLoading ||
+        (language === "en" && fallbackMenusQuery.isLoading) ||
+        journeySectionsQuery.isLoading ? (
           <p role="status" className="py-8 text-center text-sm text-stone-600">
             ప్రయాణ చిత్రాలు లోడ్ అవుతున్నాయి…
           </p>
         ) : images.length > 0 ? (
-          <section aria-label="ప్రయాణ చిత్రాలు" className="grid grid-cols-3 items-start gap-3 py-5 sm:gap-5">
-            {images.map((image, index) => (
-              <div
-                key={`${image.src}-${index}`}
-                className="aspect-[3/4] w-full overflow-hidden bg-stone-100"
-              >
-                <img
-                  src={image.src}
-                  alt={image.alt}
-                  className="h-full w-full object-contain"
-                  loading={index === 0 ? "eager" : "lazy"}
-                  fetchPriority={index === 0 ? "high" : "auto"}
-                  decoding="async"
-                />
-              </div>
-            ))}
+          <section
+            aria-label="ప్రయాణ చిత్రాలు"
+            className="grid items-stretch gap-5 py-5 sm:grid-cols-2 sm:gap-6"
+          >
+            {images.slice(0, journeyBiographies.length).map((image, index) => {
+              const biography = journeyBiographies[index]
+              return (
+                <article
+                  key={`${image.src}-${index}`}
+                  className="flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-md transition-shadow duration-200 hover:shadow-xl"
+                >
+                  <div className="aspect-square w-full overflow-hidden bg-stone-100">
+                    <img
+                      src={image.src}
+                      alt={
+                        image.alt ||
+                        (language === "en" ? biography.nameEnglish : biography.name)
+                      }
+                      className="h-full w-full object-cover object-left"
+                      loading={index === 0 ? "eager" : "lazy"}
+                      fetchPriority={index === 0 ? "high" : "auto"}
+                      decoding="async"
+                    />
+                  </div>
+                  <div className="flex-1 space-y-3 bg-[#fffaf2] p-5 sm:p-6">
+                    <h2 className="border-l-4 border-brand-crimson pl-3 font-serif text-lg font-bold text-stone-900 sm:text-xl">
+                      {language === "en" ? biography.nameEnglish : biography.name}
+                    </h2>
+                    <p className="text-sm leading-7 text-stone-700 sm:text-base">
+                      {language === "en"
+                        ? biography.biographyEnglish
+                        : biography.biography}
+                    </p>
+                  </div>
+                </article>
+              )
+            })}
           </section>
         ) : (
           !menusQuery.error &&

@@ -3,10 +3,10 @@ import { Facebook, Instagram, Linkedin, Youtube } from 'lucide-react'
 import wordmarkImage from '../assets/header-wordmark.jpg'
 
 const socialLinks = [
-  { label: 'Instagram', icon: Instagram },
-  { label: 'Facebook', icon: Facebook },
-  { label: 'YouTube', icon: Youtube },
-  { label: 'LinkedIn', icon: Linkedin },
+  { label: 'Instagram', icon: Instagram, link: 'https://www.instagram.com/swatimagazine?cnvx=aWVndGl1aGtxZmFx' },
+  { label: 'Facebook', icon: Facebook, link: '' },
+  { label: 'YouTube', icon: Youtube, link: 'https://youtube.com/@swatipublications4565?si=oNFkDz2NEf_wd7si' },
+  { label: 'LinkedIn', icon: Linkedin, link: '' },
 ]
 
 export function SiteFooter() {
@@ -25,15 +25,18 @@ export function SiteFooter() {
           aria-label="Social media"
           className="flex items-center justify-center gap-3"
         >
-          {socialLinks.map(({ label, icon: Icon }) => (
-            <span
+          {socialLinks.filter(({ link }) => link.trim()).map(({ label, icon: Icon, link }) => (
+            <a
               key={label}
               aria-label={label}
               title={label}
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 text-white/90"
             >
               <Icon className="h-4 w-4" />
-            </span>
+            </a>
           ))}
         </nav>
 

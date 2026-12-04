@@ -382,6 +382,7 @@ setSuccessMessage('');
                 {siteDetails.officeAddress.map((line) => (
                   <span key={line} className="block">{line}</span>
                 ))}
+                <span className="block">{siteDetails.contactPhone}</span>
               </address>
             </div>
             <div className="space-y-3">

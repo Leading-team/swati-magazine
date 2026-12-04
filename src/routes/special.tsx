@@ -73,9 +73,23 @@ function SpecialPage() {
     retry: false,
     staleTime: 5 * 60 * 1000,
   })
-  const specialMenu = menusQuery.data?.find(
+  const fallbackMenusQuery = useQuery<NavigationMenu[]>({
+    queryKey: ["menus", "te"],
+    queryFn: ({ signal }) => getAllMenus({ language: "te", signal }),
+    enabled: language === "en",
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+  })
+  const localizedSpecialMenu = menusQuery.data?.find(
     (menu) => menu.to.replace(/\/+$/, "") === "/special",
   )
+  const fallbackSpecialMenu = fallbackMenusQuery.data?.find(
+    (menu) => menu.to.replace(/\/+$/, "") === "/special",
+  )
+  const specialMenu =
+    language === "en"
+      ? fallbackSpecialMenu || localizedSpecialMenu
+      : localizedSpecialMenu
   const specialSectionsQuery = useQuery<MenuSectionResponse[]>({
     queryKey: ["menuSections", specialMenu?.id, language],
     queryFn: ({ signal }) => {
@@ -84,7 +98,9 @@ function SpecialPage() {
       }
       return getMenuSectionsById(specialMenu.id, { language, signal })
     },
-    enabled: specialMenu?.id != null,
+    enabled:
+      specialMenu?.id != null &&
+      (language !== "en" || fallbackMenusQuery.isSuccess || fallbackMenusQuery.isError),
     retry: false,
     staleTime: 5 * 60 * 1000,
   })
@@ -186,7 +202,9 @@ function SpecialPage() {
             {specialSectionsQuery.error?.message || menusQuery.error?.message}
           </p>
         )} */}
-        {menusQuery.isLoading || specialSectionsQuery.isLoading ? (
+        {menusQuery.isLoading ||
+        (language === "en" && fallbackMenusQuery.isLoading) ||
+        specialSectionsQuery.isLoading ? (
           <p role="status" className="py-8 text-center text-sm text-stone-600">
             ప్రత్యేక చిత్రాలు లోడ్ అవుతున్నాయి…
           </p>
