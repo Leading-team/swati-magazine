@@ -32,7 +32,7 @@ html {
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(12px, 2vw, 26px);
   background:
-    radial-gradient(ellipse at center, rgba(255, 250, 241, 0.18) 0%, rgba(255, 250, 241, 0.08) 55%, transparent 100%),
+    linear-gradient(rgba(253, 250, 246, 0.56), rgba(253, 250, 246, 0.56)),
     url("./assets/edition-bg.jpg") center/cover;
   align-items: center;
 }
