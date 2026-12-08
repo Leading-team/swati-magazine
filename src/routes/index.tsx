@@ -201,7 +201,7 @@ function IndexComponent() {
 
         <div
           id="current-issue"
-          className="flex w-full min-w-0 max-w-[34rem] flex-col justify-center rounded-[30px] p-1 sm:p-3"
+          className="flex w-full min-w-0 max-w-[34rem] flex-col justify-center p-1 sm:p-3"
         >
           <SectionHeading>
             {getSectionHeading(editionSection, 'ఈ సంచిక', 'Current Issue')}
