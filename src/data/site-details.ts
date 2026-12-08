@@ -3,8 +3,7 @@ export const siteDetails = {
   contactPhone: '9848034998',
   officeAddress: [
     'SWATI OFFICE',
-    '33-12-5,',
-    'ANIL BUILDINGS,',
+    '33-12-5, ANIL BUILDINGS,',
     'BOYAPATI VARI STREET,',
     'SURAYARAOPET,',
     'VIJAYAWADA-520002',

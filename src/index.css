@@ -32,7 +32,7 @@ html {
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(12px, 2vw, 26px);
   background:
-   linear-gradient(180deg, rgba(255,250,241,.92), rgba(255,250,241,.96)),
+    radial-gradient(ellipse at center, rgba(255, 250, 241, 0.18) 0%, rgba(255, 250, 241, 0.08) 55%, transparent 100%),
     url("./assets/edition-bg.jpg") center/cover;
   align-items: center;
 }
@@ -40,9 +40,6 @@ html {
 @media (min-width: 768px) {
   .hero {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    background:
-      linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,250,241,.88) 43%, rgba(255,250,241,.88) 100%),
-      url("./assets/edition-bg.jpg") center/cover;
   }
 
   .hero > aside {

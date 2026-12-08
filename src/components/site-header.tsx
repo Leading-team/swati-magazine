@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { Menu } from 'lucide-react'
+import { LogIn, Menu } from 'lucide-react'
 import { useState } from 'react'
 import { useLanguage } from '../lib/language'
 import { getAllMenus, getMenuSectionsById } from '../lib/menus'
@@ -41,6 +41,7 @@ export function SiteHeader() {
     staleTime: 5 * 60 * 1000,
   })
   const menus = fetchedMenus?.length ? fetchedMenus : defaultMenus
+  const loginLabel = language === 'te' ? 'లాగిన్' : 'Login'
   const formattedDate = new Intl.DateTimeFormat(language === 'te' ? 'te-IN' : 'en-US', {
     weekday: 'long',
     month: 'long',
@@ -107,6 +108,7 @@ export function SiteHeader() {
         aria-current={active ? 'page' : undefined}
         onClick={onClick}
         className={className}
+        style={{ flexGrow: mobile ? undefined : Math.max(item.label.length, 1) }}
       >
         {content}
       </a>
@@ -118,6 +120,7 @@ export function SiteHeader() {
         aria-current={active ? 'page' : undefined}
         onClick={onClick}
         className={className}
+        style={{ flexGrow: mobile ? undefined : Math.max(item.label.length, 1) }}
       >
         {content}
       </Link>
@@ -168,6 +171,15 @@ export function SiteHeader() {
             <option value="te">తెలుగు</option>
             <option value="en">English</option>
           </select>
+
+          <Link
+            to="/login"
+            preload="intent"
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md bg-brand-crimson px-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-darkRed sm:px-3"
+          >
+            <LogIn aria-hidden="true" className="h-4 w-4" />
+            {loginLabel}
+          </Link>
 
           <button
             type="button"

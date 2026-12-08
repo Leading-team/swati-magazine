@@ -44,6 +44,8 @@ type SelectedOffer = {
   offer: SubscriptionOffer
   plan: SubscriptionPlan
   languageCode?: string
+  offerIndex: number
+  countryId: string
 }
 
 type PaymentResult = {
@@ -93,16 +95,19 @@ const pageCopy = {
     checkoutTitle: 'మీ ఆర్డర్',
     deliveryAddress: 'డెలివరీ చిరునామా',
     addressPrompt: 'మీ సభ్యత్వాన్ని ఎక్కడికి పంపాలి?',
+    deliveryMethod: 'డెలివరీ విధానం',
+    post: 'పోస్ట్',
+    fastCourier: 'ఫాస్ట్ కొరియర్',
     orderSummary: 'ఆర్డర్ వివరాలు',
     deliveryTo: 'డెలివరీ చిరునామా:',
     total: 'మొత్తం',
+    inclusiveCharges: 'అన్ని పన్నులు మరియు డెలివరీ ఛార్జీలు కలిపి ఉన్నాయి',
     amountToPay: 'చెల్లించాల్సిన మొత్తం',
     paySecurely: 'సురక్షితంగా చెల్లించండి',
     backToPlans: 'ప్లాన్‌లకు తిరిగి వెళ్ళండి',
     cartStep: 'కార్ట్',
     addressStep: 'చిరునామా',
     paymentStep: 'చెల్లింపు',
-    courier: 'కొరియర్',
     name: 'పూర్తి పేరు',
     email: 'ఇమెయిల్ చిరునామా',
     phone: 'ఫోన్ నంబర్',
@@ -165,16 +170,19 @@ const pageCopy = {
     checkoutTitle: 'Your cart',
     deliveryAddress: 'Delivery address',
     addressPrompt: 'Where should we deliver your subscription?',
+    deliveryMethod: 'Delivery method',
+    post: 'Post',
+    fastCourier: 'Fast Courier',
     orderSummary: 'Order summary',
     deliveryTo: 'Delivery to',
     total: 'Total',
+    inclusiveCharges: 'Inclusive of all taxes and delivery charges',
     amountToPay: 'Amount to be paid',
     paySecurely: 'Pay securely',
     backToPlans: 'Back to plans',
     cartStep: 'Cart',
     addressStep: 'Address',
     paymentStep: 'Payment',
-    courier: 'Courier',
     name: 'Full name',
     email: 'Email address',
     phone: 'Phone number',
@@ -244,6 +252,7 @@ function SubscriptionPage() {
   const [selectedTerms, setSelectedTerms] = useState<Record<number, string>>({})
   const [selectedLanguageCode, setSelectedLanguageCode] = useState('en')
   const [selectedOffer, setSelectedOffer] = useState<SelectedOffer | null>(null)
+  const [deliveryMethod, setDeliveryMethod] = useState<'post' | 'fastCourier'>('post')
   const [isCheckingOut, setIsCheckingOut] = useState(false)
   const [checkoutError, setCheckoutError] = useState('')
   const [paymentResult, setPaymentResult] = useState<PaymentResult | null>(null)
@@ -338,19 +347,102 @@ function SubscriptionPage() {
   const offers = offersQuery.data || []
   const loading = offersQuery.isLoading || countriesQuery.isLoading || languagesQuery.isLoading
   const pageError = offersQuery.error || countriesQuery.error || languagesQuery.error
+  const isCheckoutPricePending = Boolean(
+    selectedOffer &&
+      country &&
+      selectedOffer.countryId !== String(country.country_id),
+  )
+  const checkoutAmount = selectedOffer
+    ? Number(selectedOffer.plan.Price) +
+      (Number(selectedOffer.plan.Courier_Price) > 0
+        ? Number(selectedOffer.plan.Courier_Price)
+        : 0)
+    : 0
+  const formattedCheckoutAmount = isCheckoutPricePending
+    ? '…'
+    : formatPrice(checkoutAmount, country)
+  const formattedPlanPrice = isCheckoutPricePending
+    ? '…'
+    : selectedOffer
+      ? formatPrice(Number(selectedOffer.plan.Price), country)
+      : ''
+
+  useEffect(() => {
+    if (!selectedOffer || !country || !isCheckoutPricePending || offersQuery.isFetching) return
+    if (offersQuery.isError) {
+      setCheckoutError(
+        offersQuery.error instanceof Error
+          ? offersQuery.error.message
+          : copy.pricingUnavailable,
+      )
+      return
+    }
+    if (!offersQuery.isSuccess) return
+
+    const targetCountryId = String(country.country_id)
+    const updatedOffer = offers[selectedOffer.offerIndex]
+    const updatedPlan = updatedOffer?.Plans?.find(
+      (plan) => plan.PlanName === selectedOffer.plan.PlanName,
+    )
+    if (!updatedOffer || !updatedPlan) {
+      setCheckoutError(copy.pricingUnavailable)
+      return
+    }
+
+    setCheckoutError('')
+    setSelectedOffer((current) => {
+      if (
+        !current ||
+        current.countryId === targetCountryId ||
+        current.offerIndex !== selectedOffer.offerIndex ||
+        current.plan.PlanName !== selectedOffer.plan.PlanName
+      ) {
+        return current
+      }
+      return {
+        ...current,
+        offer: updatedOffer,
+        plan: updatedPlan,
+        countryId: targetCountryId,
+      }
+    })
+  }, [
+    country,
+    copy.pricingUnavailable,
+    isCheckoutPricePending,
+    offers,
+    offersQuery.error,
+    offersQuery.isError,
+    offersQuery.isFetching,
+    offersQuery.isSuccess,
+    selectedOffer,
+  ])
+
+  function changeCountry(nextCountryId: string) {
+    setCheckoutError('')
+    setCountryId(nextCountryId)
+  }
 
   function chooseOffer(offer: SubscriptionOffer, plan: SubscriptionPlan, offerIndex: number) {
+    if (!country) return
     setCheckoutError('')
+    setDeliveryMethod('post')
     setSelectedOffer({
       offer,
       plan,
       languageCode: offerIndex === 2 ? selectedLanguage?.code : undefined,
+      offerIndex,
+      countryId: String(country.country_id),
     })
   }
 
   async function startPayment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!selectedOffer || !country) return
+    if (isCheckoutPricePending) {
+      setCheckoutError(copy.pricingUnavailable)
+      return
+    }
 
     const formData = new FormData(event.currentTarget)
     const fullName = String(formData.get('fullName') || '').trim()
@@ -521,7 +613,7 @@ function SubscriptionPage() {
                   {copy.country}
                   <select
                     value={country?.country_id ?? ''}
-                    onChange={(event) => setCountryId(event.target.value)}
+                    onChange={(event) => changeCountry(event.target.value)}
                     className="h-9 w-28 rounded-lg border border-stone-300 bg-stone-50 px-2 text-[11px] text-stone-900 outline-none transition focus:border-brand-crimson focus:ring-2 focus:ring-brand-crimson/15 disabled:cursor-not-allowed disabled:opacity-60 sm:w-40 sm:px-3 sm:text-xs"
                     disabled={countries.length === 0}
                   >
@@ -538,7 +630,7 @@ function SubscriptionPage() {
         </>
       )}
 
-      {loading ? (
+      {loading && !selectedOffer ? (
         <div role="status" className="flex items-center justify-center gap-3 py-16 text-stone-600">
           <Loader2 className="h-5 w-5 animate-spin" />
           {copy.loading}
@@ -555,7 +647,7 @@ function SubscriptionPage() {
         <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
           {copy.languagesUnavailable}
         </p>
-      ) : offers.length === 0 ? (
+      ) : offers.length === 0 && !selectedOffer ? (
         <p className="rounded-xl border border-stone-200 bg-white p-6 text-center text-stone-600">
           {copy.noPlans}
         </p>
@@ -635,7 +727,18 @@ function SubscriptionPage() {
                 </label>
                 <label className="grid gap-1 text-xs font-medium text-stone-700">
                   {copy.checkoutCountry}
-                  <input value={getCountryName(country.countrycode)} readOnly className="h-10 rounded-md border border-stone-300 bg-stone-100 px-3 text-sm text-stone-600" />
+                  <select
+                    value={country?.country_id ?? ''}
+                    onChange={(event) => changeCountry(event.target.value)}
+                    disabled={countries.length === 0}
+                    className="h-10 rounded-md border border-stone-300 bg-stone-50 px-3 text-sm focus:border-brand-crimson focus:outline-none focus:ring-1 focus:ring-brand-crimson disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {countries.map((item) => (
+                      <option key={item.country_id} value={item.country_id}>
+                        {getCountryName(item.countrycode)} ({item.currency})
+                      </option>
+                    ))}
+                  </select>
                 </label>
               </div>
 
@@ -647,29 +750,17 @@ function SubscriptionPage() {
               <div className="mt-4 border-t border-stone-200 pt-4">
                 <div className="mb-3 flex items-center justify-between font-telugu text-sm font-semibold text-stone-800">
                   <span>{copy.amountToPay}</span>
-                  <span>{formatPrice(
-                    Number(selectedOffer.plan.Price) +
-                      (Number(selectedOffer.plan.Courier_Price) > 0
-                        ? Number(selectedOffer.plan.Courier_Price)
-                        : 0),
-                    country,
-                  )}</span>
+                  <span>{formattedCheckoutAmount}</span>
                 </div>
                 <button
                   type="submit"
-                  disabled={isCheckingOut}
+                  disabled={isCheckingOut || isCheckoutPricePending}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand-crimson px-4 py-3 font-telugu text-sm font-bold text-white hover:bg-brand-darkRed disabled:cursor-wait disabled:opacity-70"
                 >
                   {isCheckingOut ? (
                     <><Loader2 className="h-4 w-4 animate-spin" /> {copy.startingPayment}</>
                   ) : (
-                    <>{copy.paySecurely} · {formatPrice(
-                      Number(selectedOffer.plan.Price) +
-                        (Number(selectedOffer.plan.Courier_Price) > 0
-                          ? Number(selectedOffer.plan.Courier_Price)
-                          : 0),
-                      country,
-                    )}<ArrowRight className="h-4 w-4" /></>
+                    <>{copy.paySecurely} · {formattedCheckoutAmount}<ArrowRight className="h-4 w-4" /></>
                   )}
                 </button>
                 <p className="mt-3 text-center text-xs text-stone-500">{copy.securePayment}</p>
@@ -695,29 +786,51 @@ function SubscriptionPage() {
                     {selectedOffer.offer.Title} - {selectedOffer.plan.PlanName}
                   </dt>
                   <dd className="shrink-0 font-medium text-stone-800">
-                    {formatPrice(Number(selectedOffer.plan.Price), country)}
+                    {formattedPlanPrice}
                   </dd>
                 </div>
-                {Number(selectedOffer.plan.Courier_Price) > 0 && (
-                  <div className="flex items-center justify-between gap-3">
-                    <dt className="font-telugu text-stone-600">{copy.courier}</dt>
-                    <dd className="shrink-0 font-medium text-stone-800">
-                      {formatPrice(Number(selectedOffer.plan.Courier_Price), country)}
-                    </dd>
-                  </div>
-                )}
               </dl>
+              <fieldset className="mb-4 rounded-md border border-stone-200 px-3 py-2">
+                <legend className="px-1 font-telugu text-xs font-semibold text-stone-700">
+                  {copy.deliveryMethod}
+                </legend>
+                <div className="flex flex-wrap gap-x-5 gap-y-2">
+                  <label className="inline-flex cursor-pointer items-center gap-2 font-telugu text-sm text-stone-700">
+                    <input
+                      type="radio"
+                      name="deliveryMethod"
+                      value="post"
+                      checked={deliveryMethod === 'post'}
+                      onChange={() => setDeliveryMethod('post')}
+                      className="accent-brand-crimson"
+                    />
+                    {copy.post}
+                  </label>
+                  <label className="inline-flex cursor-pointer items-center gap-2 font-telugu text-sm text-stone-700">
+                    <input
+                      type="radio"
+                      name="deliveryMethod"
+                      value="fastCourier"
+                      checked={deliveryMethod === 'fastCourier'}
+                      onChange={() => setDeliveryMethod('fastCourier')}
+                      className="accent-brand-crimson"
+                    />
+                    {copy.fastCourier}
+                  </label>
+                </div>
+              </fieldset>
               <div className="flex items-center justify-between border-t border-stone-200 pt-4 font-telugu font-bold text-stone-900">
                 <span>{copy.total}</span>
-                <span>{formatPrice(
-                  Number(selectedOffer.plan.Price) +
-                    (Number(selectedOffer.plan.Courier_Price) > 0
-                      ? Number(selectedOffer.plan.Courier_Price)
-                      : 0),
-                  country,
-                )}</span>
+                <span>{formattedCheckoutAmount}</span>
               </div>
-              <p className="mt-4 text-center text-[11px] text-stone-500">{copy.securePayment}</p>
+              <p className="mt-3 flex items-center justify-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-center font-telugu text-xs font-medium text-emerald-800">
+                <Check aria-hidden="true" className="h-4 w-4 shrink-0" />
+                {copy.inclusiveCharges}
+              </p>
+              <div className="mt-3 flex items-center gap-2 rounded-md bg-stone-50 px-3 py-2 text-[11px] text-stone-500">
+                <ShieldCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-brand-crimson" />
+                <p className="font-telugu">{copy.securePayment}</p>
+              </div>
             </aside>
 
             <div className="lg:col-span-2">
