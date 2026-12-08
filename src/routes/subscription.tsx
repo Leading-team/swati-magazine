@@ -99,6 +99,7 @@ const pageCopy = {
     post: 'పోస్ట్',
     fastCourier: 'ఫాస్ట్ కొరియర్',
     orderSummary: 'ఆర్డర్ వివరాలు',
+    subscriptionPlan: 'సభ్యత్వ ప్లాన్',
     deliveryTo: 'డెలివరీ చిరునామా:',
     total: 'మొత్తం',
     inclusiveCharges: 'అన్ని పన్నులు మరియు డెలివరీ ఛార్జీలు కలిపి ఉన్నాయి',
@@ -174,6 +175,7 @@ const pageCopy = {
     post: 'Post',
     fastCourier: 'Fast Courier',
     orderSummary: 'Order summary',
+    subscriptionPlan: 'Subscription plan',
     deliveryTo: 'Delivery to',
     total: 'Total',
     inclusiveCharges: 'Inclusive of all taxes and delivery charges',
@@ -237,6 +239,13 @@ function getPlanEdition(title: string): 'weekly' | 'monthly' | undefined {
   if (normalized.includes('weekly')) return 'weekly'
   if (normalized.includes('monthly')) return 'monthly'
   return undefined
+}
+
+function getLocalizedOfferTitle(title: string, copy: { weekly: string; monthly: string }) {
+  const normalized = title.toLowerCase()
+  if (normalized.includes('weekly') || title.includes('వారపత్రిక')) return copy.weekly
+  if (normalized.includes('monthly') || title.includes('మాసపత్రిక')) return copy.monthly
+  return title
 }
 
 function handleOfferImageError(event: SyntheticEvent<HTMLImageElement>) {
@@ -352,21 +361,17 @@ function SubscriptionPage() {
       country &&
       selectedOffer.countryId !== String(country.country_id),
   )
+  const courierPrice = Number(selectedOffer?.plan.Courier_Price)
+  const courierCharge =
+    deliveryMethod === 'fastCourier' && Number.isFinite(courierPrice) && courierPrice > 0
+      ? courierPrice
+      : 0
   const checkoutAmount = selectedOffer
-    ? Number(selectedOffer.plan.Price) +
-      (Number(selectedOffer.plan.Courier_Price) > 0
-        ? Number(selectedOffer.plan.Courier_Price)
-        : 0)
+    ? Number(selectedOffer.plan.Price) + courierCharge
     : 0
   const formattedCheckoutAmount = isCheckoutPricePending
     ? '…'
     : formatPrice(checkoutAmount, country)
-  const formattedPlanPrice = isCheckoutPricePending
-    ? '…'
-    : selectedOffer
-      ? formatPrice(Number(selectedOffer.plan.Price), country)
-      : ''
-
   useEffect(() => {
     if (!selectedOffer || !country || !isCheckoutPricePending || offersQuery.isFetching) return
     if (offersQuery.isError) {
@@ -479,9 +484,12 @@ function SubscriptionPage() {
     }
 
     const subscriptionPrice = Number(plan.Price)
-    const courierPrice = Number(plan.Courier_Price)
-    const hasCourier = Number.isFinite(courierPrice) && courierPrice > 0
-    const amount = subscriptionPrice + (hasCourier ? courierPrice : 0)
+    const planCourierPrice = Number(plan.Courier_Price)
+    const hasCourier =
+      deliveryMethod === 'fastCourier' &&
+      Number.isFinite(planCourierPrice) &&
+      planCourierPrice > 0
+    const amount = subscriptionPrice + (hasCourier ? planCourierPrice : 0)
     if (!Number.isFinite(subscriptionPrice) || subscriptionPrice <= 0 || !Number.isFinite(amount)) {
       setCheckoutError(copy.pricingUnavailable)
       return
@@ -752,18 +760,6 @@ function SubscriptionPage() {
                   <span>{copy.amountToPay}</span>
                   <span>{formattedCheckoutAmount}</span>
                 </div>
-                <button
-                  type="submit"
-                  disabled={isCheckingOut || isCheckoutPricePending}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand-crimson px-4 py-3 font-telugu text-sm font-bold text-white hover:bg-brand-darkRed disabled:cursor-wait disabled:opacity-70"
-                >
-                  {isCheckingOut ? (
-                    <><Loader2 className="h-4 w-4 animate-spin" /> {copy.startingPayment}</>
-                  ) : (
-                    <>{copy.paySecurely} · {formattedCheckoutAmount}<ArrowRight className="h-4 w-4" /></>
-                  )}
-                </button>
-                <p className="mt-3 text-center text-xs text-stone-500">{copy.securePayment}</p>
               </div>
             </section>
 
@@ -776,20 +772,14 @@ function SubscriptionPage() {
                   {copy.deliveryTo} {getCountryName(country.countrycode)}
                 </p>
               )}
-              <div className="mt-4 border-b border-stone-200 pb-4">
-                <p className="font-telugu text-sm font-semibold text-stone-800">{selectedOffer.offer.Title}</p>
-                <p className="mt-1 text-xs text-stone-500">{selectedOffer.plan.PlanName}</p>
+              <div className="py-4">
+                <h4 className="font-telugu text-xs font-semibold text-stone-500">
+                  {copy.subscriptionPlan}
+                </h4>
+                <p className="mt-1 font-telugu text-sm font-semibold text-stone-800">
+                  {getLocalizedOfferTitle(selectedOffer.offer.Title, copy)} - {selectedOffer.plan.PlanName}
+                </p>
               </div>
-              <dl className="space-y-3 py-4 text-sm">
-                <div className="flex items-start justify-between gap-3">
-                  <dt className="font-telugu text-stone-600">
-                    {selectedOffer.offer.Title} - {selectedOffer.plan.PlanName}
-                  </dt>
-                  <dd className="shrink-0 font-medium text-stone-800">
-                    {formattedPlanPrice}
-                  </dd>
-                </div>
-              </dl>
               <fieldset className="mb-4 rounded-md border border-stone-200 px-3 py-2">
                 <legend className="px-1 font-telugu text-xs font-semibold text-stone-700">
                   {copy.deliveryMethod}
@@ -823,6 +813,17 @@ function SubscriptionPage() {
                 <span>{copy.total}</span>
                 <span>{formattedCheckoutAmount}</span>
               </div>
+              <button
+                type="submit"
+                disabled={isCheckingOut || isCheckoutPricePending}
+                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand-crimson px-4 py-3 font-telugu text-sm font-bold text-white hover:bg-brand-darkRed disabled:cursor-wait disabled:opacity-70"
+              >
+                {isCheckingOut ? (
+                  <><Loader2 className="h-4 w-4 animate-spin" /> {copy.startingPayment}</>
+                ) : (
+                  <>{copy.paySecurely} · {formattedCheckoutAmount}<ArrowRight className="h-4 w-4" /></>
+                )}
+              </button>
               <p className="mt-3 flex items-center justify-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-center font-telugu text-xs font-medium text-emerald-800">
                 <Check aria-hidden="true" className="h-4 w-4 shrink-0" />
                 {copy.inclusiveCharges}
