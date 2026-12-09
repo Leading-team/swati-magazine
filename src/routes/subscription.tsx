@@ -773,9 +773,9 @@ function SubscriptionPage() {
                 </p>
               )}
               <div className="py-4">
-                {/* <h4 className="font-telugu text-xs font-semibold text-stone-500">
+                <h4 className="font-telugu text-xs font-semibold text-stone-500">
                   {copy.subscriptionPlan}
-                </h4> */}
+                </h4>
                 <p className="mt-1 font-telugu text-sm font-semibold text-stone-800">
                   {getLocalizedOfferTitle(selectedOffer.offer.Title, copy)} - {selectedOffer.plan.PlanName}
                 </p>
@@ -894,7 +894,7 @@ function SubscriptionPage() {
                       <div className="mt-3 grid gap-2">
                         {plans.length > 1 ? (
                           <label className="grid gap-1 font-telugu text-[10px] font-semibold text-stone-700">
-                            {copy.term}
+                            
                             <select
                               value={selectedPlan?.PlanName || ''}
                               onChange={(event) =>
