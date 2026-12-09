@@ -407,7 +407,7 @@ function IndexComponent() {
             <SectionHeading>
               {getSectionHeading(aboutSection, 'స్వాతి గురించి', 'About Swati')}
             </SectionHeading>
-            <p className="mt-3 font-telugu text-sm leading-6 text-stone-700">
+            <p className="mt-3 line-clamp-2 max-w-xs font-telugu text-sm leading-6 text-stone-700">
               {getLocalizedText(aboutTile?.title, aboutTile?.titleEn) || getLocalizedText(aboutTile?.text, aboutTile?.textEn) || (isEnglish
                 ? "The story of Swati's 43-year journey alongside Telugu families…"
                 : '43 సంవత్సరాలుగా తెలుగు కుటుంబాలతో కలిసి ప్రయాణిస్తున్న స్వాతి కథ...')}

@@ -69,9 +69,7 @@ html {
 }
 
 .about-hero {
-  background:
-    linear-gradient(90deg, rgba(253, 250, 246, .98) 0%, rgba(253, 250, 246, .94) 40%, rgba(253, 250, 246, .12) 100%),
-    url("./assets/aboutus_img.png") center right / cover;
+  background: url("./assets/aboutus_bg.png") center right / cover;
 }
 
 .about-sections {
@@ -94,9 +92,7 @@ html {
 
 @media (max-width: 640px) {
   .about-hero {
-    background:
-      linear-gradient(90deg, rgba(253, 250, 246, .96) 0%, rgba(253, 250, 246, .9) 58%, rgba(253, 250, 246, .38) 100%),
-      url("./assets/aboutus_img.png") center right / cover;
+    background: url("./assets/aboutus_bg.png") center right / cover;
   }
 }
 
