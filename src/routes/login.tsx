@@ -1,7 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { ArrowRight, BookOpen, LockKeyhole, Mail, UserRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useLanguage } from '../lib/language'
+import { login } from '../lib/subscriptionApi'
 
 type AccountMode = 'login' | 'signup' | 'forgotPassword'
 
@@ -25,8 +26,11 @@ const copy = {
     password: 'Password',
     confirmPassword: 'Confirm password',
     signInButton: 'Sign in',
+    signingIn: 'Signing in…',
     signupButton: 'Create account',
     sendResetLink: 'Send reset link',
+    loginFailed: 'The email or password is incorrect.',
+    loginRequestFailed: 'Unable to sign in right now. Please try again.',
     passwordMismatch: 'The passwords do not match.',
     unavailable: 'Account services are not connected yet. Please try again later.',
     passwordHint: 'Use at least 8 characters.',
@@ -50,8 +54,11 @@ const copy = {
     password: 'పాస్‌వర్డ్',
     confirmPassword: 'పాస్‌వర్డ్ నిర్ధారించండి',
     signInButton: 'లాగిన్ చేయండి',
+    signingIn: 'లాగిన్ అవుతోంది…',
     signupButton: 'ఖాతా సృష్టించండి',
     sendResetLink: 'రీసెట్ లింక్ పంపండి',
+    loginFailed: 'ఇమెయిల్ లేదా పాస్‌వర్డ్ తప్పుగా ఉంది.',
+    loginRequestFailed: 'ఇప్పుడు లాగిన్ చేయలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.',
     passwordMismatch: 'పాస్‌వర్డ్‌లు సరిపోలలేదు.',
     unavailable: 'ఖాతా సేవలు ఇంకా అనుసంధానించబడలేదు. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.',
     passwordHint: 'కనీసం 8 అక్షరాలు ఉపయోగించండి.',
@@ -71,16 +78,41 @@ export const Route = createFileRoute('/login')({
 function LoginPage() {
   const { language } = useLanguage()
   const text = copy[language]
+  const navigate = useNavigate()
   const [mode, setMode] = useState<AccountMode>('login')
   const [notice, setNotice] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
     if (mode === 'signup' && formData.get('password') !== formData.get('confirmPassword')) {
       setNotice(text.passwordMismatch)
       return
     }
+
+    if (mode === 'login') {
+      const email = String(formData.get('email') ?? '').trim()
+      const password = String(formData.get('password') ?? '')
+      setIsSubmitting(true)
+      setNotice('')
+
+      try {
+        const isAuthenticated = await login(email, password)
+        if (isAuthenticated) {
+          await navigate({ to: '/order-history' })
+        } else {
+          setNotice(text.loginFailed)
+        }
+      } catch (error) {
+        setNotice(error instanceof Error ? error.message : text.loginRequestFailed)
+      } finally {
+        setIsSubmitting(false)
+      }
+
+      return
+    }
+
     setNotice(text.unavailable)
   }
 
@@ -111,11 +143,11 @@ function LoginPage() {
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#fff1e5] text-brand-crimson">
                 <BookOpen aria-hidden="true" className="h-6 w-6" />
               </span>
-              <p className="mt-4 font-telugu text-xs font-bold uppercase tracking-[0.18em] text-brand-crimson">
+              {/* <p className="mt-4 font-telugu text-xs font-bold uppercase tracking-[0.18em] text-brand-crimson">
                 {text.title}
-              </p>
+              </p> */}
               <h1 className="mt-2 font-telugu text-2xl font-bold text-stone-900">{formTitle}</h1>
-              <p className="mt-2 font-telugu text-sm leading-6 text-stone-600">{formDescription}</p>
+              {/* <p className="mt-2 font-telugu text-sm leading-6 text-stone-600">{formDescription}</p> */}
             </div>
 
             <form onSubmit={handleSubmit} className="grid gap-4">
@@ -208,10 +240,13 @@ function LoginPage() {
 
               <button
                 type="submit"
-                className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-crimson px-4 font-telugu text-sm font-bold text-white transition-colors hover:bg-brand-darkRed focus:outline-none focus:ring-2 focus:ring-brand-crimson focus:ring-offset-2"
+                disabled={isSubmitting}
+                className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-crimson px-4 font-telugu text-sm font-bold text-white transition-colors hover:bg-brand-darkRed focus:outline-none focus:ring-2 focus:ring-brand-crimson focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {mode === 'login'
-                  ? text.signInButton
+                  ? isSubmitting
+                    ? text.signingIn
+                    : text.signInButton
                   : mode === 'signup'
                     ? text.signupButton
                     : text.sendResetLink}

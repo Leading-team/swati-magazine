@@ -48,6 +48,19 @@ function asArray(payload, label) {
   throw new Error(`The subscription service returned invalid ${label}.`)
 }
 
+export async function login(email, password) {
+  const result = await request('/login', {
+    method: 'POST',
+    body: { email, password },
+  })
+
+  if (typeof result !== 'boolean') {
+    throw new Error('The login service returned an unexpected response.')
+  }
+
+  return result
+}
+
 export async function getSubscriptionOffers({ countryId, languageId, signal } = {}) {
   const params = new URLSearchParams({
     CountryId: String(countryId),

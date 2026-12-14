@@ -16,6 +16,7 @@ import { Route as EditionsRouteImport } from './routes/editions'
 import { Route as InspirationsRouteImport } from './routes/inspirations'
 import { Route as JourneyRouteImport } from './routes/journey'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as OrderHistoryRouteImport } from './routes/order-history'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RefundAndCancellationRouteImport } from './routes/refund-and-cancellation'
 import { Route as SpecialRouteImport } from './routes/special'
@@ -57,6 +58,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrderHistoryRoute = OrderHistoryRouteImport.update({
+  id: '/order-history',
+  path: '/order-history',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/inspirations': typeof InspirationsRoute
   '/journey': typeof JourneyRoute
   '/login': typeof LoginRoute
+  '/order-history': typeof OrderHistoryRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-and-cancellation': typeof RefundAndCancellationRoute
   '/special': typeof SpecialRoute
@@ -105,6 +112,7 @@ export interface FileRoutesByTo {
   '/inspirations': typeof InspirationsRoute
   '/journey': typeof JourneyRoute
   '/login': typeof LoginRoute
+  '/order-history': typeof OrderHistoryRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-and-cancellation': typeof RefundAndCancellationRoute
   '/special': typeof SpecialRoute
@@ -120,6 +128,7 @@ export interface FileRoutesById {
   '/inspirations': typeof InspirationsRoute
   '/journey': typeof JourneyRoute
   '/login': typeof LoginRoute
+  '/order-history': typeof OrderHistoryRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-and-cancellation': typeof RefundAndCancellationRoute
   '/special': typeof SpecialRoute
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/inspirations'
     | '/journey'
     | '/login'
+    | '/order-history'
     | '/privacy-policy'
     | '/refund-and-cancellation'
     | '/special'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/inspirations'
     | '/journey'
     | '/login'
+    | '/order-history'
     | '/privacy-policy'
     | '/refund-and-cancellation'
     | '/special'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/inspirations'
     | '/journey'
     | '/login'
+    | '/order-history'
     | '/privacy-policy'
     | '/refund-and-cancellation'
     | '/special'
@@ -179,6 +191,7 @@ export interface RootRouteChildren {
   InspirationsRoute: typeof InspirationsRoute
   JourneyRoute: typeof JourneyRoute
   LoginRoute: typeof LoginRoute
+  OrderHistoryRoute: typeof OrderHistoryRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RefundAndCancellationRoute: typeof RefundAndCancellationRoute
   SpecialRoute: typeof SpecialRoute
@@ -237,6 +250,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/order-history': {
+      id: '/order-history'
+      path: '/order-history'
+      fullPath: '/order-history'
+      preLoaderRoute: typeof OrderHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy-policy': {
       id: '/privacy-policy'
       path: '/privacy-policy'
@@ -283,6 +303,7 @@ const rootRouteChildren: RootRouteChildren = {
   InspirationsRoute: InspirationsRoute,
   JourneyRoute: JourneyRoute,
   LoginRoute: LoginRoute,
+  OrderHistoryRoute: OrderHistoryRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RefundAndCancellationRoute: RefundAndCancellationRoute,
   SpecialRoute: SpecialRoute,

@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { LogIn, Menu } from 'lucide-react'
+import { LogIn, Menu, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { useLanguage } from '../lib/language'
 import { getAllMenus, getMenuSectionsById } from '../lib/menus'
@@ -171,6 +171,16 @@ export function SiteHeader() {
             <option value="te">తెలుగు</option>
             <option value="en">English</option>
           </select>
+
+          <Link
+            to="/order-history"
+            preload="intent"
+            aria-label={language === 'te' ? 'ఆర్డర్ చరిత్ర' : 'Order history'}
+            title={language === 'te' ? 'ఆర్డర్ చరిత్ర' : 'Order history'}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-brand-crimson text-brand-crimson transition-colors hover:bg-red-50"
+          >
+            <UserRound aria-hidden="true" className="h-4 w-4" />
+          </Link>
 
           <Link
             to="/login"
