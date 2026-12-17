@@ -1,12 +1,15 @@
 import { Link } from '@tanstack/react-router'
-import { Facebook, Instagram, Linkedin, Youtube } from 'lucide-react'
 import wordmarkImage from '../assets/header-wordmark.jpg'
+import facebookLogo from '../assets/facebook-logo.svg'
+import instagramLogo from '../assets/instagram-logo.svg'
+import linkedinLogo from '../assets/linkedin-logo.svg'
+import youtubeLogo from '../assets/youtube-logo.svg'
 
 const socialLinks = [
-  { label: 'Instagram', icon: Instagram, link: 'https://www.instagram.com/swatimagazine?cnvx=aWVndGl1aGtxZmFx' },
-  { label: 'Facebook', icon: Facebook, link: '' },
-  { label: 'YouTube', icon: Youtube, link: 'https://youtube.com/@swatipublications4565?si=oNFkDz2NEf_wd7si' },
-  { label: 'LinkedIn', icon: Linkedin, link: '' },
+  { label: 'Instagram', image: instagramLogo, link: 'https://www.instagram.com/swatimagazine?cnvx=aWVndGl1aGtxZmFx' },
+  { label: 'Facebook', image: facebookLogo, link: '' },
+  { label: 'YouTube', image: youtubeLogo, link: 'https://youtube.com/@swatipublications4565?si=oNFkDz2NEf_wd7si' },
+  { label: 'LinkedIn', image: linkedinLogo, link: '' },
 ]
 
 export function SiteFooter() {
@@ -25,19 +28,29 @@ export function SiteFooter() {
           aria-label="Social media"
           className="flex items-center justify-center gap-3"
         >
-          {socialLinks.filter(({ link }) => link.trim()).map(({ label, icon: Icon, link }) => (
-            <a
-              key={label}
-              aria-label={label}
-              title={label}
-              href={link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 text-white/90"
-            >
-              <Icon className="h-4 w-4" />
-            </a>
-          ))}
+          {socialLinks.map(({ label, image, link }) => {
+            const logo = <img src={image} alt="" className="h-7 w-7 object-contain" />
+            const className =
+              'flex h-9 w-9 items-center justify-center rounded-full border border-white/30 text-white/90'
+
+            return link.trim() ? (
+              <a
+                key={label}
+                aria-label={label}
+                title={label}
+                href={link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={className}
+              >
+                {logo}
+              </a>
+            ) : (
+              <span key={label} aria-label={label} title={label} className={className}>
+                {logo}
+              </span>
+            )
+          })}
         </nav>
 
         <div className="text-center font-telugu text-3xl font-bold leading-tight sm:justify-self-end sm:text-right">

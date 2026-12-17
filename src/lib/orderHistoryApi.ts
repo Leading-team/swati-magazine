@@ -3,6 +3,7 @@ export type OrderStatus = 'active' | 'expired' | 'cancelled'
 export type OrderHistoryItem = {
   orderNumber: string
   subscriptionPlan: string
+  price?: string | number | null
   startDate: string
   endDate: string
   status: OrderStatus

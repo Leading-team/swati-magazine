@@ -1,12 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, CheckCircle2, Clock3, PackageOpen, X } from 'lucide-react'
+import { CalendarDays, PackageOpen, X } from 'lucide-react'
 import { useLanguage } from '../lib/language'
 import {
   cancelOrder,
   getOrderHistory,
   type OrderHistoryResponse,
-  type OrderStatus,
 } from '../lib/orderHistoryApi'
 
 export const Route = createFileRoute('/order-history')({
@@ -31,11 +30,8 @@ function OrderHistoryPage() {
         plan: 'Subscription plan',
         startDate: 'Start date',
         endDate: 'End date',
-        status: 'Status',
+        price: 'Price',
         actions: 'Actions',
-        active: 'Active',
-        expired: 'Expired',
-        cancelled: 'Cancelled',
         cancel: 'Cancel',
         cancelConfirm: 'Are you sure you want to cancel this subscription?',
         loading: 'Loading your orders…',
@@ -53,11 +49,8 @@ function OrderHistoryPage() {
         plan: 'సభ్యత్వ ప్లాన్',
         startDate: 'ప్రారంభ తేదీ',
         endDate: 'ముగింపు తేదీ',
-        status: 'స్థితి',
+        price: 'ధర',
         actions: 'చర్యలు',
-        active: 'క్రియాశీలం',
-        expired: 'గడువు ముగిసింది',
-        cancelled: 'రద్దు చేయబడింది',
         cancel: 'రద్దు చేయండి',
         cancelConfirm: 'ఈ ఆర్డర్‌ను రద్దు చేయాలనుకుంటున్నారా?',
         loading: 'మీ ఆర్డర్‌లు లోడ్ అవుతున్నాయి…',
@@ -79,18 +72,6 @@ function OrderHistoryPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['orderHistory'] }),
   })
   const orders = ordersQuery.data?.orders ?? []
-
-  const statusLabel: Record<OrderStatus, string> = {
-    active: copy.active,
-    expired: copy.expired,
-    cancelled: copy.cancelled,
-  }
-
-  const statusStyles: Record<OrderStatus, string> = {
-    active: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-    expired: 'bg-stone-100 text-stone-600 ring-stone-200',
-    cancelled: 'bg-rose-50 text-rose-700 ring-rose-200',
-  }
 
   const formatDate = (date: string) =>
     new Intl.DateTimeFormat(isEnglish ? 'en-IN' : 'te-IN', {
@@ -177,7 +158,7 @@ function OrderHistoryPage() {
               <CalendarDays aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
               {copy.endDate}
             </div>
-            <div>{copy.status}</div>
+            <div>{copy.price}</div>
             <div>{copy.actions}</div>
           </div>
           {orders.map((order) => (
@@ -212,16 +193,14 @@ function OrderHistoryPage() {
                   label={copy.endDate}
                   date={formatDate(order.endDate)}
                 />
-                <span className={`inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${statusStyles[order.status]}`}>
-                  {order.status === 'active' ? (
-                    <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
-                  ) : order.status === 'expired' ? (
-                    <Clock3 aria-hidden="true" className="h-3.5 w-3.5" />
-                  ) : (
-                    <X aria-hidden="true" className="h-3.5 w-3.5" />
-                  )}
-                  {statusLabel[order.status]}
-                </span>
+                <div>
+                  <p className="font-telugu text-xs font-medium text-stone-500 lg:hidden">
+                    {copy.price}
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-stone-800">
+                    {order.price ?? '—'}
+                  </p>
+                </div>
                 <button
                   type="button"
                   aria-label={copy.cancel}
