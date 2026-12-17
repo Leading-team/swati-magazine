@@ -643,10 +643,10 @@ function SubscriptionPage() {
           <Loader2 className="h-5 w-5 animate-spin" />
           {copy.loading}
         </div>
-      // ) : pageError ? (
-      //   <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
-      //     {pageError.message}
-      //   </p>
+      ) : pageError ? (
+        <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+          {pageError.message}
+        </p>
       ) : !country ? (
         <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
           {copy.countriesUnavailable}

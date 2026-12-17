@@ -90,6 +90,49 @@ export async function getSubscriptionOffers({ countryId, languageId, signal } = 
   )
 }
 
+export async function getSubscriberSubscriptionPlans(subscriberId, { signal } = {}) {
+  const plans = asArray(
+    await request(
+    `/subscriptionplan/GetSubscriberSubscriptionPlan/${encodeURIComponent(subscriberId)}`,
+    { signal },
+    ),
+    'subscriber plans',
+  )
+
+  return plans.map((plan) => {
+    if (!plan || typeof plan !== 'object') {
+      throw new Error('The subscription service returned invalid subscriber plan details.')
+    }
+
+    const result = {
+      orderNo: plan.OrderNo ?? plan.orderNo,
+      planName: plan.PlanName ?? plan.planName,
+      startDate: plan.StartDate ?? plan.startDate,
+      subscriptionStatus: plan.SubscriptionStatus ?? plan.subscriptionStatus,
+      expiryDate: plan.ExpiryDate ?? plan.expiryDate,
+    }
+
+    if (
+      typeof result.orderNo !== 'string' ||
+      typeof result.planName !== 'string' ||
+      typeof result.startDate !== 'string' ||
+      typeof result.subscriptionStatus !== 'string' ||
+      typeof result.expiryDate !== 'string'
+    ) {
+      throw new Error('The subscription service returned incomplete subscriber plan details.')
+    }
+
+    return result
+  })
+}
+
+export async function cancelSubscriberSubscription(subscriptionId) {
+  return request(
+    `/subscriptionplan/Cancelsubscription/${encodeURIComponent(subscriptionId)}`,
+    { method: 'POST' },
+  )
+}
+
 export async function getSubscriptionCountries({ signal } = {}) {
   return asArray(await request('/master/GetAllCountries', { signal }), 'countries')
 }

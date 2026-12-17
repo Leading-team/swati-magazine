@@ -1,16 +1,24 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, PackageOpen, X } from 'lucide-react'
+import { X } from 'lucide-react'
+import { useState } from 'react'
 import { useLanguage } from '../lib/language'
+import {
+  cancelSubscriberSubscription,
+  getSubscriberSubscriptionPlans,
+} from '../lib/subscriptionApi'
 import {
   getSubscriberSession,
   type SubscriberSession,
 } from '../lib/subscriberSession'
-import {
-  cancelOrder,
-  getOrderHistory,
-  type OrderHistoryResponse,
-} from '../lib/orderHistoryApi'
+
+type SubscriberSubscriptionPlan = {
+  orderNo: string
+  planName: string
+  startDate: string
+  subscriptionStatus: string
+  expiryDate: string
+}
 
 export const Route = createFileRoute('/order-history')({
   head: () => ({
@@ -28,72 +36,98 @@ function OrderHistoryPage() {
   const copy = isEnglish
     ? {
         title: 'Order history',
-        description: 'View and manage your Swati subscriptions.',
-        order: 'Order',
+        description: 'View your Swati subscription details.',
         orderHeader: 'Order number',
         plan: 'Subscription plan',
         startDate: 'Start date',
-        endDate: 'End date',
-        price: 'Price',
+        expiryDate: 'Expiry date',
+        loading: 'Loading your subscription…',
+        loadError: 'We could not load your order history. Please try again.',
+        signInRequired: 'Sign in to view your subscription details.',
+        noPlans: 'No active subscription plans found for this subscriber.',
+        signIn: 'Sign in',
+        retry: 'Retry',
         actions: 'Actions',
         cancel: 'Cancel',
+        cancelling: 'Cancelling…',
         cancelConfirm: 'Are you sure you want to cancel this subscription?',
-        loading: 'Loading your orders…',
-        loadError: 'We could not load your order history. Please try again.',
-        cancelError: 'Unable to cancel this order. Please try again.',
-        emptyTitle: 'No orders yet',
-        emptyDescription: 'Your orders will appear here.',
-        orderCount: 'orders',
+        cancelSuccess: 'Cancellation request submitted.',
+        cancelError: 'Unable to cancel this subscription. Please try again.',
       }
     : {
         title: 'ఆర్డర్ చరిత్ర',
-        description: 'మీ స్వాతి సభ్యత్వాలను చూడండి మరియు నిర్వహించండి.',
-        order: 'ఆర్డర్',
+        description: 'మీ స్వాతి సభ్యత్వ వివరాలను చూడండి.',
         orderHeader: 'ఆర్డర్ నంబర్',
         plan: 'సభ్యత్వ ప్లాన్',
         startDate: 'ప్రారంభ తేదీ',
-        endDate: 'ముగింపు తేదీ',
-        price: 'ధర',
+        expiryDate: 'ముగింపు తేదీ',
+        loading: 'మీ సభ్యత్వం లోడ్ అవుతోంది…',
+        loadError: 'మీ ఆర్డర్ చరిత్రను లోడ్ చేయలేకపోయాము. మళ్లీ ప్రయత్నించండి.',
+        signInRequired: 'మీ సభ్యత్వ వివరాలను చూడటానికి లాగిన్ చేయండి.',
+        noPlans: 'ఈ చందాదారునికి క్రియాశీల సభ్యత్వ ప్లాన్‌లు లేవు.',
+        signIn: 'లాగిన్ చేయండి',
+        retry: 'మళ్లీ ప్రయత్నించండి',
         actions: 'చర్యలు',
         cancel: 'రద్దు చేయండి',
-        cancelConfirm: 'ఈ ఆర్డర్‌ను రద్దు చేయాలనుకుంటున్నారా?',
-        loading: 'మీ ఆర్డర్‌లు లోడ్ అవుతున్నాయి…',
-        loadError: 'మీ ఆర్డర్ చరిత్రను లోడ్ చేయలేకపోయాము. మళ్లీ ప్రయత్నించండి.',
-        cancelError: 'ఈ ఆర్డర్‌ను రద్దు చేయలేకపోయాము. మళ్లీ ప్రయత్నించండి.',
-        emptyTitle: 'ఇంకా ఆర్డర్‌లు లేవు',
-        emptyDescription: 'మీ ఆర్డర్‌లు ఇక్కడ కనిపిస్తాయి.',
-        orderCount: 'ఆర్డర్‌లు',
+        cancelling: 'రద్దు చేస్తోంది…',
+        cancelConfirm: 'ఈ సభ్యత్వాన్ని రద్దు చేయాలనుకుంటున్నారా?',
+        cancelSuccess: 'రద్దు అభ్యర్థన పంపబడింది.',
+        cancelError: 'ఈ సభ్యత్వాన్ని రద్దు చేయలేకపోయాము. మళ్లీ ప్రయత్నించండి.',
       }
 
   const queryClient = useQueryClient()
+  const [cancelMessage, setCancelMessage] = useState('')
   const { data: subscriberSession } = useQuery<SubscriberSession | null>({
     queryKey: ['subscriberSession'],
     queryFn: getSubscriberSession,
     initialData: getSubscriberSession,
     enabled: false,
   })
-  const ordersQuery = useQuery<OrderHistoryResponse>({
-    queryKey: ['orderHistory'],
-    queryFn: ({ signal }) => getOrderHistory(signal),
+  const planQuery = useQuery<SubscriberSubscriptionPlan[]>({
+    queryKey: ['subscriberSubscriptionPlan', subscriberSession?.subscriber_id],
+    queryFn: ({ signal }) => {
+      if (!subscriberSession) {
+        throw new Error('A subscriber must be signed in to view subscription details.')
+      }
+      return getSubscriberSubscriptionPlans(subscriberSession.subscriber_id, { signal })
+    },
+    enabled: subscriberSession?.subscriber_id != null,
     retry: false,
   })
   const cancelMutation = useMutation({
-    mutationFn: cancelOrder,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['orderHistory'] }),
+    mutationFn: cancelSubscriberSubscription,
+    onSuccess: async () => {
+      setCancelMessage(copy.cancelSuccess)
+      await queryClient.invalidateQueries({
+        queryKey: ['subscriberSubscriptionPlan', subscriberSession?.subscriber_id],
+      })
+    },
   })
-  const orders = ordersQuery.data?.orders ?? []
+  const isNoActivePlanError =
+    planQuery.error instanceof Error &&
+    planQuery.error.message.toLowerCase().includes('no active subscription plans found')
 
-  const formatDate = (date: string) =>
-    new Intl.DateTimeFormat(isEnglish ? 'en-IN' : 'te-IN', {
+  const formatDate = (dateValue: string) => {
+    const date = new Date(dateValue)
+    if (Number.isNaN(date.getTime())) return dateValue
+    return new Intl.DateTimeFormat(isEnglish ? 'en-IN' : 'te-IN', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
-    }).format(new Date(`${date}T00:00:00`))
+    }).format(date)
+  }
 
-  const handleCancel = (orderNumber: string) => {
-    if (window.confirm(copy.cancelConfirm)) {
-      cancelMutation.mutate(orderNumber)
-    }
+  function canCancelSubscription(startDate: string) {
+    const startTime = new Date(startDate).getTime()
+    const elapsedTime = Date.now() - startTime
+    const cancellationWindow = 2 * 24 * 60 * 60 * 1000
+    return Number.isFinite(startTime) && elapsedTime >= 0 && elapsedTime <= cancellationWindow
+  }
+
+  function handleCancel(subscriptionId: string, startDate: string) {
+    if (!canCancelSubscription(startDate) || !window.confirm(copy.cancelConfirm)) return
+    setCancelMessage('')
+    cancelMutation.mutate(subscriptionId)
   }
 
   return (
@@ -107,142 +141,103 @@ function OrderHistoryPage() {
             {copy.description}
           </p>
         </div>
-        {ordersQuery.isSuccess && (subscriberSession || orders.length > 0) && (
-          <div className="flex flex-col gap-2 sm:items-end">
-            {subscriberSession && (
-              <p className="text-sm font-semibold text-stone-800">
-                {subscriberSession.subscriber_name}
-              </p>
-            )}
-            {orders.length > 0 && (
-              <div className="inline-flex w-fit items-center gap-2 rounded-full bg-[#fff1e5] px-4 py-2 text-sm font-semibold text-brand-crimson">
-                <PackageOpen aria-hidden="true" className="h-4 w-4" />
-                <span>{orders.length} {copy.orderCount}</span>
-              </div>
-            )}
-          </div>
+        {subscriberSession && (
+          <p className="text-sm font-semibold text-stone-900">
+            {subscriberSession.subscriber_name}
+          </p>
         )}
       </div>
 
-      {ordersQuery.isLoading && (
+      {!subscriberSession && (
+        <div className="mt-8 rounded-2xl border border-stone-200 bg-white px-6 py-10 text-center shadow-sm">
+          <p className="text-sm text-stone-600">{copy.signInRequired}</p>
+          <Link
+            to="/login"
+            className="mt-4 inline-flex rounded-md bg-brand-crimson px-4 py-2 text-sm font-semibold text-white hover:bg-brand-darkRed"
+          >
+            {copy.signIn}
+          </Link>
+        </div>
+      )}
+
+      {cancelMessage && (
+        <p role="status" className="mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          {cancelMessage}
+        </p>
+      )}
+
+      {cancelMutation.isError && (
+        <p role="alert" className="mt-4 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          {cancelMutation.error instanceof Error
+            ? cancelMutation.error.message
+            : copy.cancelError}
+        </p>
+      )}
+
+      {planQuery.isLoading && (
         <div className="mt-8 rounded-2xl border border-stone-200 bg-white px-6 py-16 text-center text-sm text-stone-600 shadow-sm">
           {copy.loading}
         </div>
       )}
 
-      {ordersQuery.isError && (
+      {planQuery.isError && (
         <div role="alert" className="mt-8 rounded-2xl border border-rose-200 bg-rose-50 px-6 py-8 text-center text-sm text-rose-800">
-          {copy.loadError}
-          <button
-            type="button"
-            className="ml-2 font-bold underline underline-offset-2"
-            onClick={() => void ordersQuery.refetch()}
-          >
-            {isEnglish ? 'Retry' : 'మళ్లీ ప్రయత్నించండి'}
-          </button>
-        </div>
-      )}
-
-      {ordersQuery.isSuccess && orders.length === 0 && (
-        <div className="mt-8 flex min-h-64 flex-col items-center justify-center rounded-2xl border border-stone-200 bg-white px-6 py-10 text-center shadow-sm">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#fff1e5] text-brand-crimson">
-            <PackageOpen aria-hidden="true" className="h-7 w-7" />
-          </span>
-          <h2 className="mt-4 font-telugu text-lg font-bold text-stone-900">
-            {copy.emptyTitle}
-          </h2>
-          <p className="mt-2 font-telugu text-sm text-stone-600">
-            {copy.emptyDescription}
-          </p>
-        </div>
-      )}
-
-      {orders.length > 0 && (
-        <div className="mt-6 space-y-4">
-          <div className="hidden grid-cols-[minmax(11rem,1fr)_minmax(0,1.8fr)_7.5rem_7.5rem_7.5rem_7rem] gap-5 rounded-xl border border-stone-200 bg-stone-100 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-stone-600 lg:grid sm:px-6">
-            <div>{copy.orderHeader}</div>
-            <div>{copy.plan}</div>
-            <div className="flex items-center gap-1.5">
-              <CalendarDays aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-              {copy.startDate}
-            </div>
-            <div className="flex items-center gap-1.5">
-              <CalendarDays aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-              {copy.endDate}
-            </div>
-            <div>{copy.price}</div>
-            <div>{copy.actions}</div>
-          </div>
-          {orders.map((order) => (
-            <article
-              key={order.orderNumber}
-              className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+          {planQuery.error instanceof Error ? planQuery.error.message : copy.loadError}
+          {!isNoActivePlanError && (
+            <button
+              type="button"
+              className="ml-2 font-bold underline underline-offset-2"
+              onClick={() => void planQuery.refetch()}
             >
-              <div className="grid gap-5 px-5 py-5 sm:px-6 md:grid-cols-2 lg:grid-cols-[minmax(11rem,1fr)_minmax(0,1.8fr)_7.5rem_7.5rem_7.5rem_7rem] lg:items-center">
-                <div className="flex min-w-0 items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-stone-500 lg:hidden">
-                      {copy.order}
-                    </p>
-                    <p className="mt-1 font-semibold tracking-wide text-stone-900">
-                      #{order.orderNumber}
-                    </p>
-                  </div>
-                </div>
-                <div className="min-w-0">
-                  <p className="font-telugu text-xs font-medium text-stone-500 lg:hidden">
-                    {copy.plan}
-                  </p>
-                  <p className="mt-1 font-telugu font-semibold text-stone-900">
-                    {order.subscriptionPlan}
-                  </p>
-                </div>
-                <DateDetail
-                  label={copy.startDate}
-                  date={formatDate(order.startDate)}
-                />
-                <DateDetail
-                  label={copy.endDate}
-                  date={formatDate(order.endDate)}
-                />
-                <div>
-                  <p className="font-telugu text-xs font-medium text-stone-500 lg:hidden">
-                    {copy.price}
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-stone-800">
-                    {order.price ?? '—'}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  aria-label={copy.cancel}
-                  title={copy.cancel}
-                  disabled={order.status !== 'active' || cancelMutation.isPending}
-                  onClick={() => handleCancel(order.orderNumber)}
-                  className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-rose-200 px-2 py-2 text-xs font-semibold text-rose-700 transition-colors hover:border-rose-300 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <X aria-hidden="true" className="h-4 w-4" />
-                  {copy.cancel}
-                </button>
-              </div>
-            </article>
-          ))}
-          {cancelMutation.isError && (
-            <p role="alert" className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">
-              {copy.cancelError}
-            </p>
+              {copy.retry}
+            </button>
           )}
         </div>
       )}
-    </section>
-  )
-}
 
-function DateDetail({ label, date }: { label: string; date: string }) {
-  return (
-    <div>
-      <p className="font-telugu text-xs font-medium text-stone-500 lg:hidden">{label}</p>
-      <p className="mt-1 text-sm font-semibold text-stone-800">{date}</p>
-    </div>
+      {planQuery.isSuccess && planQuery.data.length === 0 && (
+        <p role="status" className="mt-8 rounded-2xl border border-stone-200 bg-white px-6 py-8 text-center text-sm text-stone-600">
+          {copy.noPlans}
+        </p>
+      )}
+
+      {planQuery.isSuccess && planQuery.data.length > 0 && (
+        <div className="mt-8 overflow-x-auto rounded-xl border border-stone-200 bg-white shadow-sm">
+          <table className="w-full min-w-[760px] border-collapse text-left">
+            <thead className="bg-stone-100 text-xs font-semibold uppercase tracking-wide text-stone-600">
+              <tr>
+                <th scope="col" className="px-5 py-3">{copy.orderHeader}</th>
+                <th scope="col" className="px-5 py-3">{copy.plan}</th>
+                <th scope="col" className="px-5 py-3">{copy.startDate}</th>
+                <th scope="col" className="px-5 py-3">{copy.expiryDate}</th>
+                <th scope="col" className="px-5 py-3">{copy.actions}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stone-200 text-sm text-stone-800">
+              {planQuery.data.map((plan) => (
+                <tr key={plan.orderNo} className="transition-colors hover:bg-stone-50">
+                  <td className="px-5 py-4 font-semibold">#{plan.orderNo}</td>
+                  <td className="px-5 py-4 font-telugu font-semibold">{plan.planName}</td>
+                  <td className="px-5 py-4">{formatDate(plan.startDate)}</td>
+                  <td className="px-5 py-4">{formatDate(plan.expiryDate)}</td>
+                  <td className="px-5 py-4">
+                    <button
+                      type="button"
+                      aria-label={`${copy.cancel} ${plan.orderNo}`}
+                      disabled={!canCancelSubscription(plan.startDate) || cancelMutation.isPending}
+                      onClick={() => handleCancel(plan.orderNo, plan.startDate)}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <X aria-hidden="true" className="h-3.5 w-3.5" />
+                      {cancelMutation.isPending ? copy.cancelling : copy.cancel}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   )
 }
