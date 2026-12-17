@@ -48,17 +48,35 @@ function asArray(payload, label) {
   throw new Error(`The subscription service returned invalid ${label}.`)
 }
 
-export async function login(email, password) {
-  const result = await request('/login', {
+export async function verifySubscriberLogin(email, password) {
+  const result = await request('/Subscriber/VerifySubscriberLogin', {
     method: 'POST',
-    body: { email, password },
+    body: { subscriber_name: email, password, email },
   })
 
-  if (typeof result !== 'boolean') {
+  if (!result || typeof result !== 'object' || typeof result.status !== 'string') {
     throw new Error('The login service returned an unexpected response.')
   }
 
+  if (
+    result.status.toLowerCase() === 'success' &&
+    (
+      typeof result.subscriber_id !== 'number' ||
+      typeof result.subscriber_name !== 'string' ||
+      typeof result.email !== 'string'
+    )
+  ) {
+    throw new Error('The login service returned incomplete subscriber details.')
+  }
+
   return result
+}
+
+export async function addNewSubscriber(subscriber) {
+  return request('/Subscriber/AddNewSubscriber', {
+    method: 'POST',
+    body: subscriber,
+  })
 }
 
 export async function getSubscriptionOffers({ countryId, languageId, signal } = {}) {

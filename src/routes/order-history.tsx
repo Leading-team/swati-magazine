@@ -3,6 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, PackageOpen, X } from 'lucide-react'
 import { useLanguage } from '../lib/language'
 import {
+  getSubscriberSession,
+  type SubscriberSession,
+} from '../lib/subscriberSession'
+import {
   cancelOrder,
   getOrderHistory,
   type OrderHistoryResponse,
@@ -62,6 +66,12 @@ function OrderHistoryPage() {
       }
 
   const queryClient = useQueryClient()
+  const { data: subscriberSession } = useQuery<SubscriberSession | null>({
+    queryKey: ['subscriberSession'],
+    queryFn: getSubscriberSession,
+    initialData: getSubscriberSession,
+    enabled: false,
+  })
   const ordersQuery = useQuery<OrderHistoryResponse>({
     queryKey: ['orderHistory'],
     queryFn: ({ signal }) => getOrderHistory(signal),
@@ -97,11 +107,13 @@ function OrderHistoryPage() {
             {copy.description}
           </p>
         </div>
-        {ordersQuery.isSuccess && (
+        {ordersQuery.isSuccess && (subscriberSession || orders.length > 0) && (
           <div className="flex flex-col gap-2 sm:items-end">
-            <p className="text-sm font-semibold text-stone-800">
-              @{ordersQuery.data.username}
-            </p>
+            {subscriberSession && (
+              <p className="text-sm font-semibold text-stone-800">
+                {subscriberSession.subscriber_name}
+              </p>
+            )}
             {orders.length > 0 && (
               <div className="inline-flex w-fit items-center gap-2 rounded-full bg-[#fff1e5] px-4 py-2 text-sm font-semibold text-brand-crimson">
                 <PackageOpen aria-hidden="true" className="h-4 w-4" />

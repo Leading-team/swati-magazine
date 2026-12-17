@@ -10,11 +10,8 @@ export type OrderHistoryItem = {
 }
 
 export type OrderHistoryResponse = {
-  username: string
   orders: OrderHistoryItem[]
 }
-
-const mockUsername = 'swati.reader'
 
 const mockOrders: OrderHistoryItem[] = [
   {
@@ -48,7 +45,6 @@ export async function getOrderHistory(
   }
 
   return {
-    username: mockUsername,
     orders: mockOrders.map((order) => ({ ...order })),
   }
 }

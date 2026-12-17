@@ -1,10 +1,15 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useRouterState } from '@tanstack/react-router'
-import { LogIn, Menu, UserRound } from 'lucide-react'
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
+import { LogIn, LogOut, Menu, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { useLanguage } from '../lib/language'
 import { getAllMenus, getMenuSectionsById } from '../lib/menus'
 import { isCancellationError } from '../lib/errors'
+import {
+  clearSubscriberSession,
+  getSubscriberSession,
+  type SubscriberSession,
+} from '../lib/subscriberSession'
 import brandImage from '../assets/header-brand.jpg'
 import wordmarkImage from '../assets/header-wordmark.jpg'
 
@@ -29,7 +34,14 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false)
   const [menuDetailsError, setMenuDetailsError] = useState('')
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const { language, setLanguage } = useLanguage()
+  const { data: subscriberSession } = useQuery<SubscriberSession | null>({
+    queryKey: ['subscriberSession'],
+    queryFn: getSubscriberSession,
+    initialData: getSubscriberSession,
+    enabled: false,
+  })
   const {
     data: fetchedMenus,
     isError,
@@ -42,6 +54,7 @@ export function SiteHeader() {
   })
   const menus = fetchedMenus?.length ? fetchedMenus : defaultMenus
   const loginLabel = language === 'te' ? 'లాగిన్' : 'Login'
+  const logoutLabel = language === 'te' ? 'లాగ్ అవుట్' : 'Logout'
   const formattedDate = new Intl.DateTimeFormat(language === 'te' ? 'te-IN' : 'en-US', {
     weekday: 'long',
     month: 'long',
@@ -54,6 +67,12 @@ export function SiteHeader() {
     const itemPath = item.to.replace(/\/+$/, '') || '/'
     return pathname === itemPath || (itemPath !== '/' && pathname.startsWith(`${itemPath}/`))
   })?.id
+
+  function handleLogout() {
+    clearSubscriberSession()
+    queryClient.setQueryData(['subscriberSession'], null)
+    void navigate({ to: '/' })
+  }
 
   function renderMenuLink(item: MenuItem, mobile = false) {
     const active = item.id === activeMenuId
@@ -172,24 +191,37 @@ export function SiteHeader() {
             <option value="en">English</option>
           </select>
 
-          <Link
-            to="/order-history"
-            preload="intent"
-            aria-label={language === 'te' ? 'ఆర్డర్ చరిత్ర' : 'Order history'}
-            title={language === 'te' ? 'ఆర్డర్ చరిత్ర' : 'Order history'}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-brand-crimson text-brand-crimson transition-colors hover:bg-red-50"
-          >
-            <UserRound aria-hidden="true" className="h-4 w-4" />
-          </Link>
+          {subscriberSession && (
+            <Link
+              to="/order-history"
+              preload="intent"
+              aria-label={language === 'te' ? 'ఆర్డర్ చరిత్ర' : 'Order history'}
+              title={subscriberSession.subscriber_name}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-brand-crimson text-brand-crimson transition-colors hover:bg-red-50"
+            >
+              <UserRound aria-hidden="true" className="h-4 w-4 shrink-0" />
+            </Link>
+          )}
 
-          <Link
-            to="/login"
-            preload="intent"
-            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md bg-brand-crimson px-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-darkRed sm:px-3"
-          >
-            <LogIn aria-hidden="true" className="h-4 w-4" />
-            {loginLabel}
-          </Link>
+          {subscriberSession ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md bg-brand-crimson px-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-darkRed sm:px-3"
+            >
+              <LogOut aria-hidden="true" className="h-4 w-4" />
+              {logoutLabel}
+            </button>
+          ) : (
+            <Link
+              to="/login"
+              preload="intent"
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md bg-brand-crimson px-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-darkRed sm:px-3"
+            >
+              <LogIn aria-hidden="true" className="h-4 w-4" />
+              {loginLabel}
+            </Link>
+          )}
 
           <button
             type="button"

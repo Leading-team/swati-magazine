@@ -1,10 +1,23 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { ArrowRight, BookOpen, LockKeyhole, Mail, UserRound } from 'lucide-react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { ArrowRight, BookOpen, LockKeyhole, Mail, Phone, UserRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useLanguage } from '../lib/language'
-import { login } from '../lib/subscriptionApi'
+import { saveSubscriberSession } from '../lib/subscriberSession'
+import {
+  addNewSubscriber,
+  getSubscriptionCountries,
+  verifySubscriberLogin,
+} from '../lib/subscriptionApi'
 
 type AccountMode = 'login' | 'signup' | 'forgotPassword'
+
+type SubscriptionCountry = {
+  active: boolean
+  country_id: string | number
+  countrycode?: string
+  currency?: string
+}
 
 const copy = {
   en: {
@@ -23,17 +36,26 @@ const copy = {
     signup: 'Sign up',
     name: 'Full name',
     email: 'Email address',
+    phone: 'Mobile number',
+    country: 'Country',
+    selectCountry: 'Select a country',
+    loadingCountries: 'Loading countries…',
+    countriesUnavailable: 'Countries could not be loaded. Please try again later.',
     password: 'Password',
     confirmPassword: 'Confirm password',
     signInButton: 'Sign in',
     signingIn: 'Signing in…',
     signupButton: 'Create account',
+    signingUp: 'Creating account…',
+    signupSuccess: 'Your account has been created.',
     sendResetLink: 'Send reset link',
     loginFailed: 'The email or password is incorrect.',
     loginRequestFailed: 'Unable to sign in right now. Please try again.',
+    signupRequestFailed: 'Unable to create your account right now. Please try again.',
     passwordMismatch: 'The passwords do not match.',
     unavailable: 'Account services are not connected yet. Please try again later.',
-    passwordHint: 'Use at least 8 characters.',
+    passwordHint: 'Use at least 8 characters, including uppercase and lowercase letters, a number, and a symbol.',
+    passwordWeak: 'Use at least 8 characters, including uppercase and lowercase letters, a number, and a symbol.',
   },
   te: {
     title: 'స్వాతికి స్వాగతం',
@@ -51,17 +73,26 @@ const copy = {
     signup: 'సైన్ అప్',
     name: 'పూర్తి పేరు',
     email: 'ఇమెయిల్ చిరునామా',
+    phone: 'మొబైల్ నంబర్',
+    country: 'దేశం',
+    selectCountry: 'దేశాన్ని ఎంచుకోండి',
+    loadingCountries: 'దేశాలు లోడ్ అవుతున్నాయి…',
+    countriesUnavailable: 'దేశాలను లోడ్ చేయలేకపోయాము. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.',
     password: 'పాస్‌వర్డ్',
     confirmPassword: 'పాస్‌వర్డ్ నిర్ధారించండి',
     signInButton: 'లాగిన్ చేయండి',
     signingIn: 'లాగిన్ అవుతోంది…',
     signupButton: 'ఖాతా సృష్టించండి',
+    signingUp: 'ఖాతా సృష్టిస్తోంది…',
+    signupSuccess: 'మీ ఖాతా సృష్టించబడింది.',
     sendResetLink: 'రీసెట్ లింక్ పంపండి',
     loginFailed: 'ఇమెయిల్ లేదా పాస్‌వర్డ్ తప్పుగా ఉంది.',
     loginRequestFailed: 'ఇప్పుడు లాగిన్ చేయలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.',
+    signupRequestFailed: 'ఇప్పుడు ఖాతా సృష్టించలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.',
     passwordMismatch: 'పాస్‌వర్డ్‌లు సరిపోలలేదు.',
     unavailable: 'ఖాతా సేవలు ఇంకా అనుసంధానించబడలేదు. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.',
-    passwordHint: 'కనీసం 8 అక్షరాలు ఉపయోగించండి.',
+    passwordHint: 'కనీసం 8 అక్షరాలు, పెద్ద మరియు చిన్న అక్షరాలు, ఒక సంఖ్య, ఒక గుర్తు ఉపయోగించండి.',
+    passwordWeak: 'కనీసం 8 అక్షరాలు, పెద్ద మరియు చిన్న అక్షరాలు, ఒక సంఖ్య, ఒక గుర్తు ఉపయోగించండి.',
   },
 } as const
 
@@ -75,17 +106,56 @@ export const Route = createFileRoute('/login')({
   component: LoginPage,
 })
 
+function getCountryName(code?: string) {
+  const regionCode = code?.trim().toUpperCase() === 'IND' ? 'IN' : code?.trim()
+  if (!regionCode) return 'Country'
+
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'region' }).of(regionCode) || regionCode
+  } catch {
+    return regionCode
+  }
+}
+
+function isStrongPassword(password: string) {
+  return password.length >= 8 &&
+    /[a-z]/.test(password) &&
+    /[A-Z]/.test(password) &&
+    /\d/.test(password) &&
+    /[^A-Za-z0-9]/.test(password)
+}
+
 function LoginPage() {
   const { language } = useLanguage()
   const text = copy[language]
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [mode, setMode] = useState<AccountMode>('login')
   const [notice, setNotice] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [signupCountryId, setSignupCountryId] = useState('')
+  const countriesQuery = useQuery<SubscriptionCountry[]>({
+    queryKey: ['subscriptionCountries'],
+    queryFn: ({ signal }) => getSubscriptionCountries({ signal }),
+    retry: false,
+    staleTime: 30 * 60 * 1000,
+    enabled: mode === 'signup',
+  })
+  const countries = (countriesQuery.data || []).filter((country) => country.active)
+  const signupCountry =
+    countries.find((country) => String(country.country_id) === signupCountryId) ||
+    countries.find((country) => country.countrycode?.trim().toUpperCase() === 'IND') ||
+    countries[0]
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
+    const signupPassword = String(formData.get('password') ?? '')
+    if (mode === 'signup' && !isStrongPassword(signupPassword)) {
+      setNotice(text.passwordWeak)
+      return
+    }
+
     if (mode === 'signup' && formData.get('password') !== formData.get('confirmPassword')) {
       setNotice(text.passwordMismatch)
       return
@@ -98,14 +168,57 @@ function LoginPage() {
       setNotice('')
 
       try {
-        const isAuthenticated = await login(email, password)
-        if (isAuthenticated) {
+        const subscriber = await verifySubscriberLogin(email, password)
+        if (subscriber.status.toLowerCase() === 'success') {
+          const session = {
+            subscriber_id: subscriber.subscriber_id,
+            subscriber_name: subscriber.subscriber_name,
+            email: subscriber.email,
+          }
+          saveSubscriberSession(session)
+          queryClient.setQueryData(['subscriberSession'], session)
           await navigate({ to: '/order-history' })
         } else {
-          setNotice(text.loginFailed)
+          setNotice(subscriber.message || text.loginFailed)
         }
       } catch (error) {
         setNotice(error instanceof Error ? error.message : text.loginRequestFailed)
+      } finally {
+        setIsSubmitting(false)
+      }
+
+      return
+    }
+
+    if (mode === 'signup') {
+      const fullName = String(formData.get('name') ?? '').trim()
+      const email = String(formData.get('email') ?? '').trim()
+      const phone = String(formData.get('phone') ?? '').trim()
+      if (!signupCountry) {
+        setNotice(text.countriesUnavailable)
+        return
+      }
+
+      setIsSubmitting(true)
+      setNotice('')
+
+      try {
+        await addNewSubscriber({
+          fullName,
+          email,
+          phone,
+          address: '',
+          city: '',
+          state: '',
+          postalCode: '',
+          country: getCountryName(signupCountry.countrycode),
+          password: signupPassword,
+          countryId: Number(signupCountry.country_id),
+        })
+        setMode('login')
+        setNotice(text.signupSuccess)
+      } catch (error) {
+        setNotice(error instanceof Error ? error.message : text.signupRequestFailed)
       } finally {
         setIsSubmitting(false)
       }
@@ -135,7 +248,7 @@ function LoginPage() {
   return (
     <section className="relative overflow-hidden px-4 py-10 sm:px-6 sm:py-14">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-64 bg-gradient-to-b from-[#fff1e5] to-transparent" />
-      <div className="mx-auto max-w-md">
+      <div className={`mx-auto ${mode === 'signup' ? 'max-w-2xl' : 'max-w-md'}`}>
         <div className="overflow-hidden rounded-2xl border border-[#e5c9a7] bg-white shadow-xl shadow-stone-900/5">
           <div className="h-1.5 bg-brand-crimson" />
           <div className="p-6 sm:p-9">
@@ -150,7 +263,10 @@ function LoginPage() {
               {/* <p className="mt-2 font-telugu text-sm leading-6 text-stone-600">{formDescription}</p> */}
             </div>
 
-            <form onSubmit={handleSubmit} className="grid gap-4">
+            <form
+              onSubmit={handleSubmit}
+              className={mode === 'signup' ? 'grid gap-4 sm:grid-cols-2' : 'grid gap-4'}
+            >
               {mode === 'signup' && (
                 <label className="grid gap-1.5 font-telugu text-sm font-medium text-stone-700">
                   {text.name}
@@ -184,6 +300,55 @@ function LoginPage() {
                 </span>
               </label>
 
+              {mode === 'signup' && (
+                <>
+                  <label className="grid gap-1.5 font-telugu text-sm font-medium text-stone-700">
+                    {text.phone}
+                    <span className="relative">
+                      <Phone aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+                      <input
+                        name="phone"
+                        type="tel"
+                        autoComplete="tel"
+                        required
+                        maxLength={20}
+                        className="h-11 w-full rounded-lg border border-stone-300 bg-stone-50 pl-10 pr-3 text-sm text-stone-900 outline-none transition focus:border-brand-crimson focus:ring-2 focus:ring-brand-crimson/15"
+                      />
+                    </span>
+                  </label>
+                  <label className="grid gap-1.5 font-telugu text-sm font-medium text-stone-700">
+                    {text.country}
+                    <select
+                      name="countryId"
+                      value={signupCountry?.country_id ?? ''}
+                      onChange={(event) => setSignupCountryId(event.target.value)}
+                      required
+                      disabled={countriesQuery.isLoading || countries.length === 0}
+                      className="h-11 w-full rounded-lg border border-stone-300 bg-stone-50 px-3 text-sm text-stone-900 outline-none transition focus:border-brand-crimson focus:ring-2 focus:ring-brand-crimson/15 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {!signupCountry && (
+                        <option value="">
+                          {countriesQuery.isLoading ? text.loadingCountries : text.selectCountry}
+                        </option>
+                      )}
+                      {countries.map((country) => (
+                        <option key={country.country_id} value={country.country_id}>
+                          {getCountryName(country.countrycode)}
+                          {country.currency ? ` (${country.currency})` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {countriesQuery.isError && (
+                    <p role="alert" className="font-telugu text-sm text-red-700 sm:col-span-2">
+                      {countriesQuery.error instanceof Error
+                        ? countriesQuery.error.message
+                        : text.countriesUnavailable}
+                    </p>
+                  )}
+                </>
+              )}
+
               {mode !== 'forgotPassword' && (
                 <label className="grid gap-1.5 font-telugu text-sm font-medium text-stone-700">
                   <span className="flex items-center justify-between gap-3">
@@ -214,7 +379,6 @@ function LoginPage() {
 
               {mode === 'signup' && (
                 <>
-                  <p className="-mt-2 font-telugu text-xs text-stone-500">{text.passwordHint}</p>
                   <label className="grid gap-1.5 font-telugu text-sm font-medium text-stone-700">
                     {text.confirmPassword}
                     <span className="relative">
@@ -229,11 +393,15 @@ function LoginPage() {
                       />
                     </span>
                   </label>
+                  <p className="-mt-2 font-telugu text-xs text-stone-500 sm:col-span-2">{text.passwordHint}</p>
                 </>
               )}
 
               {notice && (
-                <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 font-telugu text-sm text-amber-900">
+                <p
+                  role="status"
+                  className={`rounded-lg border border-amber-200 bg-amber-50 p-3 font-telugu text-sm text-amber-900 ${mode === 'signup' ? 'sm:col-span-2' : ''}`}
+                >
                   {notice}
                 </p>
               )}
@@ -241,14 +409,16 @@ function LoginPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-crimson px-4 font-telugu text-sm font-bold text-white transition-colors hover:bg-brand-darkRed focus:outline-none focus:ring-2 focus:ring-brand-crimson focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
+                className={`mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-crimson px-4 font-telugu text-sm font-bold text-white transition-colors hover:bg-brand-darkRed focus:outline-none focus:ring-2 focus:ring-brand-crimson focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 ${mode === 'signup' ? 'sm:col-span-2' : ''}`}
               >
                 {mode === 'login'
                   ? isSubmitting
                     ? text.signingIn
                     : text.signInButton
                   : mode === 'signup'
-                    ? text.signupButton
+                    ? isSubmitting
+                      ? text.signingUp
+                      : text.signupButton
                     : text.sendResetLink}
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </button>
