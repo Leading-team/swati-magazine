@@ -28,12 +28,9 @@ export function SiteFooter() {
           aria-label="Social media"
           className="flex items-center justify-center gap-3"
         >
-          {socialLinks.map(({ label, image, link }) => {
-            const logo = <img src={image} alt="" className="h-7 w-7 object-contain" />
-            const className =
-              'flex h-9 w-9 items-center justify-center rounded-full border border-white/30 text-white/90'
-
-            return link.trim() ? (
+          {socialLinks
+            .filter(({ link }) => link.trim())
+            .map(({ label, image, link }) => (
               <a
                 key={label}
                 aria-label={label}
@@ -41,16 +38,11 @@ export function SiteFooter() {
                 href={link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={className}
+                className="flex h-9 w-9 items-center justify-center rounded-full text-white/90"
               >
-                {logo}
+                <img src={image} alt="" className="h-7 w-7 object-contain" />
               </a>
-            ) : (
-              <span key={label} aria-label={label} title={label} className={className}>
-                {logo}
-              </span>
-            )
-          })}
+            ))}
         </nav>
 
         <div className="text-center font-telugu text-3xl font-bold leading-tight sm:justify-self-end sm:text-right">

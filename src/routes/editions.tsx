@@ -9,6 +9,15 @@ type NavigationMenu = {
   to: string
 }
 
+function hasSectionImages(menuSections: MenuSectionResponse[]) {
+  return menuSections.some((menu) =>
+    (menu.sections || []).some((section) =>
+      Boolean(section.coverImage?.trim()) ||
+      (section.tiles || []).some((tile) => Boolean(tile.image?.trim())),
+    ),
+  )
+}
+
 export const Route = createFileRoute("/editions")({
   head: () => ({
     meta: [
@@ -59,6 +68,7 @@ export const Route = createFileRoute("/editions")({
 
 function EditionsPage() {
   const { language } = useLanguage()
+  const isEnglish = language === "en"
   const menusQuery = useQuery<NavigationMenu[]>({
     queryKey: ["menus", language],
     queryFn: ({ signal }) => getAllMenus({ language, signal }),
@@ -69,14 +79,28 @@ function EditionsPage() {
     (menu) => menu.to.replace(/\/+$/, "") === "/editions",
   )
   const editionsQuery = useQuery<MenuSectionResponse[]>({
-    queryKey: ["menuSections", editionsMenu?.id, language],
-    queryFn: ({ signal }) => {
-      if (editionsMenu?.id == null) {
-        throw new Error("The editions menu is unavailable.")
+    queryKey: ["menuSections", editionsMenu?.id ?? "fallback", language],
+    queryFn: async ({ signal }) => {
+      const currentSections = editionsMenu?.id != null
+        ? await getMenuSectionsById(editionsMenu.id, { language, signal })
+        : []
+      if (language !== "en" || hasSectionImages(currentSections)) {
+        return currentSections
       }
-      return getMenuSectionsById(editionsMenu.id, { language, signal })
+
+      const teluguMenus = await getAllMenus({ language: "te", signal })
+      const teluguEditionsMenu = teluguMenus.find(
+        (menu) => menu.to.replace(/\/+$/, "") === "/editions",
+      )
+      if (!teluguEditionsMenu) return currentSections
+
+      const teluguSections = await getMenuSectionsById(teluguEditionsMenu.id, {
+        language: "te",
+        signal,
+      })
+      return hasSectionImages(teluguSections) ? teluguSections : currentSections
     },
-    enabled: editionsMenu?.id != null,
+    enabled: editionsMenu?.id != null || (language === "en" && menusQuery.isSuccess),
     retry: false,
     staleTime: 5 * 60 * 1000,
   })
@@ -97,10 +121,12 @@ function EditionsPage() {
     <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
         <header className="mb-2 border-b border-stone-200 pb-4 text-center">
           <h1 className="mt-1 font-serif text-3xl font-bold text-stone-900 sm:text-4xl">
-            మా సంచికలు
+            {isEnglish ? "Our Editions" : "మా సంచికలు"}
           </h1>
           <p className="mt-2 text-sm text-stone-600">
-            ప్రతి పుటలో కథలు, సంస్కృతి, ఆలోచనలు
+            {isEnglish
+              ? "Stories, culture, and ideas on every page."
+              : "ప్రతి పుటలో కథలు, సంస్కృతి, ఆలోచనలు"}
           </p>
         </header>
          {/* <EditionGroup
@@ -120,11 +146,15 @@ function EditionsPage() {
           ]}
         /> */}
 
-        {/* {(menusQuery.error || editionsQuery.error) && (
+        {(menusQuery.error || editionsQuery.error) && (
           <p role="alert" className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            {editionsQuery.error?.message || menusQuery.error?.message}
+            {editionsQuery.error instanceof Error
+              ? editionsQuery.error.message
+              : menusQuery.error instanceof Error
+                ? menusQuery.error.message
+                : "Unable to load edition images."}
           </p>
-        )} */}
+        )}
         {menusQuery.isLoading || editionsQuery.isLoading ? (
           <p role="status" className="py-8 text-center text-sm text-stone-600">
             సంచికలు లోడ్ అవుతున్నాయి…

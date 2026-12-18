@@ -4,7 +4,6 @@ import {
   ArrowRight,
   BookOpen,
   Gift,
-  Home,
   Mail,
   Megaphone,
   PencilLine,
@@ -13,6 +12,7 @@ import {
 import cover1 from '../assets/cover1.jpg'
 import cover2 from '../assets/cover2.jpg'
 import noImage from '../assets/noimage.png'
+import atHomeImage from '../assets/atHome.jpg'
 import {
   fallbackContactDetails,
   fallbackSectionDetails,
@@ -246,51 +246,68 @@ function IndexComponent() {
 
         <aside
           id="subscribe"
-          className="relative text-center flex flex-col justify-between overflow-hidden bg-[#fffaf5] text-stone-800 shadow-[0_18px_35px_-25px_rgba(80,22,22,0.28)] sm:p-4 rounded-md"
+          className="relative flex min-h-[22rem] flex-col gap-3 overflow-hidden rounded-2xl border border-red-100 bg-gradient-to-br from-white via-[#fffaf5] to-red-50 p-3 text-stone-800 shadow-[0_18px_35px_-25px_rgba(80,22,22,0.35)] sm:p-4"
         >
-          <div className="absolute -right-7 -top-7 h-28 w-28 rounded-full border border-red-200/80" />
-          <div className="absolute -right-12 -top-12 h-36 w-36 rounded-full border border-red-200/60" />
+          <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full border border-red-200/70" />
+          <div className="absolute -right-14 -top-14 h-44 w-44 rounded-full border border-red-200/50" />
 
-          <div className="relative z-10">
-            <div className="mb-4 inline-flex rounded-xl bg-red-50 p-3 text-brand-darkRed shadow-sm">
-              <Home className="h-6 w-6" strokeWidth={1.7} />
-            </div>
-            <h2 className="mt-2 font-telugu text-[2.1rem] leading-[1.1] text-red-700 font-bold">
-              {isEnglish ? 'Swati' : 'స్వాతి'}
-              <br />
-              {isEnglish ? 'At Your Home' : 'మీ ఇంటికి'}
+          <div className="relative z-10 text-center">
+            <h2 className="font-telugu text-[1.65rem] font-bold leading-tight text-stone-900">
+              <span>{isEnglish ? 'Swati' : 'స్వాతి'}</span>
+              <span className="block text-red-700">
+                {isEnglish ? 'At Your Home' : 'మీ ఇంటికి'}
+              </span>
             </h2>
-            <p className="mt-3 font-telugu font-medium leading-6 text-stone-800">
-              {isEnglish
-                ? 'Connecting with Telugu families for 43 years…'
-                : '43 ఏళ్లుగా తెలుగు కుటుంబాలతో కలిసి...'}
-            </p>
-            <p className="mt-3 font-telugu text-sm leading-6 text-stone-600">
-              {isEnglish ? 'Swathi Saparivara monthly magazines will be sent to your home.' : 'స్వాతి సపరివార, మాస పత్రికలను మీ ఇంటికి పంపబడును.'}
-            </p>
           </div>
 
-          <div className="relative z-10 mt-6">
+          <div className="relative z-10 grid grid-cols-[minmax(76px,0.65fr)_minmax(0,1.35fr)] items-stretch gap-3">
+            <div className="relative min-h-28 overflow-hidden rounded-xl shadow-md">
+              <img
+                src={atHomeImage}
+                alt={isEnglish ? 'A Swati magazine delivered to a reader' : 'పాఠకునికి అందజేస్తున్న స్వాతి పత్రిక'}
+                className="absolute inset-0 h-full w-full object-cover object-[38%_center]"
+                loading="eager"
+                decoding="async"
+              />
+            </div>
+
+            <div className="flex min-w-0 flex-col items-start justify-center">
+              <p className="font-telugu text-xs font-medium leading-5 text-stone-800">
+                {isEnglish
+                  ? 'Connecting with Telugu families for 43 years…'
+                  : '43 ఏళ్లుగా తెలుగు కుటుంబాలతో కలిసి...'}
+              </p>
+              <p className="mt-2 font-telugu text-xs leading-5 text-stone-600">
+                {isEnglish
+                  ? 'Swathi Saparivara monthly magazines will be sent to your home.'
+                  : 'స్వాతి సపరివార, మాస పత్రికలను మీ ఇంటికి పంపబడును.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="relative z-10 mt-1 flex justify-center">
             <Link
               to="/subscription"
-              className="mt-4 inline-flex w-fit items-center gap-2 rounded-md bg-brand-crimson px-5 py-2 font-telugu text-sm font-bold text-white shadow-[0_12px_25px_-15px_rgba(127,29,29,0.7)] transition hover:-translate-y-0.5 hover:bg-brand-darkRed"
+              className="inline-flex w-fit items-center gap-2 rounded-md bg-brand-crimson px-5 py-2 font-telugu text-sm font-bold text-white shadow-[0_12px_25px_-15px_rgba(127,29,29,0.7)] transition hover:-translate-y-0.5 hover:bg-brand-darkRed"
             >
               {isEnglish ? 'Subscribe now' : 'సభ్యత్వం పొందండి'} <ArrowRight className="h-4 w-4" />
             </Link>
+          </div>
 
-            <div className="mt-5 grid grid-cols-3 gap-2 text-center text-[11px] font-medium text-stone-600">
-              <span className="flex flex-col items-center gap-2 rounded-xl border border-stone-200 bg-brand-cream p-2">
-                <Truck className="h-5 w-5 text-brand-crimson" />
+          <div className="relative z-10">
+            <div className="grid grid-cols-3 gap-1.5 border-t border-red-100 pt-3 text-center text-[10px] font-medium text-stone-600">
+              <span className="flex flex-col items-center gap-1.5 rounded-xl border border-stone-200/80 bg-white/70 p-2">
+                <Truck className="h-4 w-4 text-brand-crimson" />
                 {isEnglish ? 'Delivered' : 'మీ ఇంటికి'}
                 <br />
                 {isEnglish ? 'to your door' : 'నేరుగా'}
               </span>
-              <span className="flex flex-col items-center gap-2 rounded-xl border border-stone-200 bg-brand-cream p-2">
-                <BookOpen className="h-5 w-5 text-brand-crimson" />
+              <span className="flex flex-col items-center gap-1.5 rounded-xl border border-stone-200/80 bg-white/70 p-2">
+                <BookOpen className="h-4 w-4 text-brand-crimson" />
                 {isEnglish ? 'Print' : 'ప్రింట్'}
               </span>
-              <span className="flex flex-col items-center gap-2 rounded-xl border border-stone-200 bg-brand-cream p-2">
-                <Gift className="h-5 w-5 text-brand-crimson" />
+              <span className="flex flex-col items-center gap-1.5 rounded-xl border border-stone-200/80 bg-white/70 p-2">
+                <Gift className="h-4 w-4 text-brand-crimson" />
                 {isEnglish ? <>Special <br /> offers</> : <>ప్రత్యేక <br /> ఆఫర్లు</>}
               </span>
             </div>

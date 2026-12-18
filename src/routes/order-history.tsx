@@ -16,6 +16,7 @@ type SubscriberSubscriptionPlan = {
   orderNo: string
   planName: string
   price: string | number | null
+  priceSymbol: string | null
   startDate: string
   subscriptionStatus: string
   expiryDate: string
@@ -125,6 +126,7 @@ function OrderHistoryPage() {
     const amount = Number(price)
     return Number.isFinite(amount)
       ? new Intl.NumberFormat(isEnglish ? 'en-IN' : 'te-IN', {
+          minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         }).format(amount)
       : String(price)
@@ -232,7 +234,7 @@ function OrderHistoryPage() {
                 <tr key={plan.orderNo} className="transition-colors hover:bg-stone-50">
                   <td className="px-5 py-4 font-semibold">#{plan.orderNo}</td>
                   <td className="px-5 py-4 font-telugu font-semibold">{plan.planName}</td>
-                  <td className="px-5 py-4">{formatPrice(plan.price)}</td>
+                  <td className="px-5 py-4">{plan.priceSymbol}</td>
                   <td className="px-5 py-4">{formatDate(plan.startDate)}</td>
                   <td className="px-5 py-4">{formatDate(plan.expiryDate)}</td>
                   <td className="px-5 py-4">
