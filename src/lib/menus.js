@@ -44,11 +44,18 @@ export async function getAllMenus({ language = 'te', signal } = {}) {
             ? routeValue
             : `/${routeValue}`
           : '/'
+      const normalizedRoute = route.toLowerCase()
+      const destination =
+        normalizedRoute === '/home'
+          ? '/'
+          : normalizedRoute === '/inspiration' || normalizedRoute === '/inspirations'
+            ? '/creators'
+            : route
 
       return {
         id: menu.menu_id ?? menu.menuId ?? index,
         label: String(menu.menu_name ?? menu.menuName ?? `Menu ${index + 1}`),
-        to: route.toLowerCase() === '/home' ? '/' : route,
+        to: destination,
       }
     })
 }

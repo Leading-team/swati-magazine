@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, BookOpen, LockKeyhole, Mail, Phone, UserRound } from 'lucide-react'
+import { ArrowRight, BookOpen, Eye, EyeOff, LockKeyhole, Mail, Phone, UserRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useLanguage } from '../lib/language'
 import { saveSubscriberSession } from '../lib/subscriberSession'
@@ -25,9 +25,9 @@ const copy = {
     description: 'Sign in or create an account to continue reading.',
     loginTitle: 'Sign in to your account',
     loginDescription: 'Enter your details to continue reading Swati.',
-    signupTitle: 'Create your Swati account',
+    signupTitle: 'Sign up for your Swati account',
     signupDescription: 'Join Swati to enjoy your subscription and editions.',
-    forgotTitle: 'Reset your password',
+    forgotTitle: 'Password Recovery',
     forgotDescription: 'Enter your email and we’ll help you reset your password.',
     forgotPassword: 'Forgot password?',
     notRegistered: 'Not registered yet?',
@@ -42,13 +42,16 @@ const copy = {
     loadingCountries: 'Loading countries…',
     countriesUnavailable: 'Countries could not be loaded. Please try again later.',
     password: 'Password',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
     confirmPassword: 'Confirm password',
     signInButton: 'Sign in',
     signingIn: 'Signing in…',
-    signupButton: 'Create account',
+    signupButton: 'Sign up',
     signingUp: 'Creating account…',
+    emailUsernameNote: 'Note: Use your email address as your username when signing in.',
     signupSuccess: 'Your account has been created.',
-    sendResetLink: 'Send reset link',
+    sendResetLink: 'Send',
     loginFailed: 'The email or password is incorrect.',
     loginRequestFailed: 'Unable to sign in right now. Please try again.',
     signupRequestFailed: 'Unable to create your account right now. Please try again.',
@@ -64,7 +67,7 @@ const copy = {
     loginDescription: 'స్వాతి చదవడం కొనసాగించడానికి మీ వివరాలను నమోదు చేయండి.',
     signupTitle: 'మీ స్వాతి ఖాతాను సృష్టించండి',
     signupDescription: 'మీ సభ్యత్వం మరియు సంచికలను ఆస్వాదించడానికి స్వాతిలో చేరండి.',
-    forgotTitle: 'పాస్‌వర్డ్ రీసెట్ చేయండి',
+    forgotTitle: 'పాస్‌వర్డ్ పునరుద్ధరణ',
     forgotDescription: 'పాస్‌వర్డ్ రీసెట్ చేయడానికి మీ ఇమెయిల్ నమోదు చేయండి.',
     forgotPassword: 'పాస్‌వర్డ్ మర్చిపోయారా?',
     notRegistered: 'ఇంకా నమోదు కాలేదా?',
@@ -79,13 +82,16 @@ const copy = {
     loadingCountries: 'దేశాలు లోడ్ అవుతున్నాయి…',
     countriesUnavailable: 'దేశాలను లోడ్ చేయలేకపోయాము. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.',
     password: 'పాస్‌వర్డ్',
+    showPassword: 'పాస్‌వర్డ్ చూపించు',
+    hidePassword: 'పాస్‌వర్డ్ దాచు',
     confirmPassword: 'పాస్‌వర్డ్ నిర్ధారించండి',
     signInButton: 'లాగిన్ చేయండి',
     signingIn: 'లాగిన్ అవుతోంది…',
-    signupButton: 'ఖాతా సృష్టించండి',
+    signupButton: 'సైన్ అప్ చేయండి',
     signingUp: 'ఖాతా సృష్టిస్తోంది…',
+    emailUsernameNote: 'గమనిక: లాగిన్ చేసేటప్పుడు మీ ఇమెయిల్ చిరునామాను వినియోగదారు పేరుగా ఉపయోగించండి.',
     signupSuccess: 'మీ ఖాతా సృష్టించబడింది.',
-    sendResetLink: 'రీసెట్ లింక్ పంపండి',
+    sendResetLink: 'పంపండి',
     loginFailed: 'ఇమెయిల్ లేదా పాస్‌వర్డ్ తప్పుగా ఉంది.',
     loginRequestFailed: 'ఇప్పుడు లాగిన్ చేయలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.',
     signupRequestFailed: 'ఇప్పుడు ఖాతా సృష్టించలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.',
@@ -133,6 +139,8 @@ function LoginPage() {
   const [mode, setMode] = useState<AccountMode>('login')
   const [notice, setNotice] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false)
+  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false)
   const [signupCountryId, setSignupCountryId] = useState('')
   const countriesQuery = useQuery<SubscriptionCountry[]>({
     queryKey: ['subscriptionCountries'],
@@ -350,9 +358,9 @@ function LoginPage() {
               )}
 
               {mode !== 'forgotPassword' && (
-                <label className="grid gap-1.5 font-telugu text-sm font-medium text-stone-700">
+                <div className="grid gap-1.5 font-telugu text-sm font-medium text-stone-700">
                   <span className="flex items-center justify-between gap-3">
-                    {text.password}
+                    <label htmlFor="password">{text.password}</label>
                     {mode === 'login' && (
                       <button
                         type="button"
@@ -366,33 +374,57 @@ function LoginPage() {
                   <span className="relative">
                     <LockKeyhole aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
                     <input
+                      id="password"
                       name="password"
-                      type="password"
+                      type={isPasswordVisible ? 'text' : 'password'}
                       autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                       required
                       minLength={mode === 'signup' ? 8 : undefined}
-                      className="h-11 w-full rounded-lg border border-stone-300 bg-stone-50 pl-10 pr-3 text-sm text-stone-900 outline-none transition focus:border-brand-crimson focus:ring-2 focus:ring-brand-crimson/15"
+                      className="h-11 w-full rounded-lg border border-stone-300 bg-stone-50 pl-10 pr-10 text-sm text-stone-900 outline-none transition focus:border-brand-crimson focus:ring-2 focus:ring-brand-crimson/15"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setIsPasswordVisible((visible) => !visible)}
+                      aria-label={isPasswordVisible ? text.hidePassword : text.showPassword}
+                      aria-pressed={isPasswordVisible}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-stone-500 hover:text-stone-700 focus:outline-none focus:ring-2 focus:ring-brand-crimson"
+                    >
+                      {isPasswordVisible
+                        ? <EyeOff aria-hidden="true" className="h-4 w-4" />
+                        : <Eye aria-hidden="true" className="h-4 w-4" />}
+                    </button>
                   </span>
-                </label>
+                </div>
               )}
 
               {mode === 'signup' && (
                 <>
-                  <label className="grid gap-1.5 font-telugu text-sm font-medium text-stone-700">
-                    {text.confirmPassword}
+                  <div className="grid gap-1.5 font-telugu text-sm font-medium text-stone-700">
+                    <label htmlFor="confirmPassword">{text.confirmPassword}</label>
                     <span className="relative">
                       <LockKeyhole aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
                       <input
+                        id="confirmPassword"
                         name="confirmPassword"
-                        type="password"
+                        type={isConfirmPasswordVisible ? 'text' : 'password'}
                         autoComplete="new-password"
                         required
                         minLength={8}
-                        className="h-11 w-full rounded-lg border border-stone-300 bg-stone-50 pl-10 pr-3 text-sm text-stone-900 outline-none transition focus:border-brand-crimson focus:ring-2 focus:ring-brand-crimson/15"
+                        className="h-11 w-full rounded-lg border border-stone-300 bg-stone-50 pl-10 pr-10 text-sm text-stone-900 outline-none transition focus:border-brand-crimson focus:ring-2 focus:ring-brand-crimson/15"
                       />
+                      <button
+                        type="button"
+                        onClick={() => setIsConfirmPasswordVisible((visible) => !visible)}
+                        aria-label={isConfirmPasswordVisible ? text.hidePassword : text.showPassword}
+                        aria-pressed={isConfirmPasswordVisible}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-stone-500 hover:text-stone-700 focus:outline-none focus:ring-2 focus:ring-brand-crimson"
+                      >
+                        {isConfirmPasswordVisible
+                          ? <EyeOff aria-hidden="true" className="h-4 w-4" />
+                          : <Eye aria-hidden="true" className="h-4 w-4" />}
+                      </button>
                     </span>
-                  </label>
+                  </div>
                   <p className="-mt-2 font-telugu text-xs text-stone-500 sm:col-span-2">{text.passwordHint}</p>
                 </>
               )}
@@ -403,6 +435,12 @@ function LoginPage() {
                   className={`rounded-lg border border-amber-200 bg-amber-50 p-3 font-telugu text-sm text-amber-900 ${mode === 'signup' ? 'sm:col-span-2' : ''}`}
                 >
                   {notice}
+                </p>
+              )}
+
+              {mode === 'signup' && (
+                <p className="-mt-2 font-telugu text-xs text-stone-500 sm:col-span-2">
+                  {text.emailUsernameNote}
                 </p>
               )}
 

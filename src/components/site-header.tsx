@@ -24,7 +24,7 @@ const defaultMenus = [
   { id: 1, label: 'మన స్వాతి', to: '/' },
   { id: 2, label: 'సంచికలు', to: '/editions' },
   { id: 3, label: 'స్వాతి ప్రత్యేకం', to: '/special' },
-  { id: 4, label: 'మా స్ఫూర్తి/సృష్టికర్తలు', to: '/inspirations' },
+  { id: 4, label: 'మా స్ఫూర్తి/సృష్టికర్తలు', to: '/creators' },
   { id: 5, label: 'మా 43 ఏళ్ల ప్రయాణం', to: '/journey' },
   { id: 6, label: 'సబ్‌స్క్రిప్షన్', to: '/subscription' },
   { id: 7, label: 'సంప్రదించండి', to: '/contact' },

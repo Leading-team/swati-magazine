@@ -107,6 +107,7 @@ export async function getSubscriberSubscriptionPlans(subscriberId, { signal } = 
     const result = {
       orderNo: plan.OrderNo ?? plan.orderNo,
       planName: plan.PlanName ?? plan.planName,
+      price: plan.Price ?? plan.price ?? null,
       startDate: plan.StartDate ?? plan.startDate,
       subscriptionStatus: plan.SubscriptionStatus ?? plan.subscriptionStatus,
       expiryDate: plan.ExpiryDate ?? plan.expiryDate,
@@ -115,6 +116,7 @@ export async function getSubscriberSubscriptionPlans(subscriberId, { signal } = 
     if (
       typeof result.orderNo !== 'string' ||
       typeof result.planName !== 'string' ||
+      (result.price !== null && typeof result.price !== 'string' && typeof result.price !== 'number') ||
       typeof result.startDate !== 'string' ||
       typeof result.subscriptionStatus !== 'string' ||
       typeof result.expiryDate !== 'string'

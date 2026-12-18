@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CreatorsRouteImport } from './routes/creators'
 import { Route as EditionsRouteImport } from './routes/editions'
 import { Route as InspirationsRouteImport } from './routes/inspirations'
 import { Route as JourneyRouteImport } from './routes/journey'
@@ -36,6 +37,11 @@ const AboutRoute = AboutRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreatorsRoute = CreatorsRouteImport.update({
+  id: '/creators',
+  path: '/creators',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EditionsRoute = EditionsRouteImport.update({
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
+  '/creators': typeof CreatorsRoute
   '/editions': typeof EditionsRoute
   '/inspirations': typeof InspirationsRoute
   '/journey': typeof JourneyRoute
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
+  '/creators': typeof CreatorsRoute
   '/editions': typeof EditionsRoute
   '/inspirations': typeof InspirationsRoute
   '/journey': typeof JourneyRoute
@@ -124,6 +132,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
+  '/creators': typeof CreatorsRoute
   '/editions': typeof EditionsRoute
   '/inspirations': typeof InspirationsRoute
   '/journey': typeof JourneyRoute
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/contact'
+    | '/creators'
     | '/editions'
     | '/inspirations'
     | '/journey'
@@ -156,6 +166,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/contact'
+    | '/creators'
     | '/editions'
     | '/inspirations'
     | '/journey'
@@ -171,6 +182,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/contact'
+    | '/creators'
     | '/editions'
     | '/inspirations'
     | '/journey'
@@ -187,6 +199,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   ContactRoute: typeof ContactRoute
+  CreatorsRoute: typeof CreatorsRoute
   EditionsRoute: typeof EditionsRoute
   InspirationsRoute: typeof InspirationsRoute
   JourneyRoute: typeof JourneyRoute
@@ -220,6 +233,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/creators': {
+      id: '/creators'
+      path: '/creators'
+      fullPath: '/creators'
+      preLoaderRoute: typeof CreatorsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/editions': {
@@ -299,6 +319,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ContactRoute: ContactRoute,
+  CreatorsRoute: CreatorsRoute,
   EditionsRoute: EditionsRoute,
   InspirationsRoute: InspirationsRoute,
   JourneyRoute: JourneyRoute,

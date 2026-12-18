@@ -15,6 +15,7 @@ import {
 type SubscriberSubscriptionPlan = {
   orderNo: string
   planName: string
+  price: string | number | null
   startDate: string
   subscriptionStatus: string
   expiryDate: string
@@ -39,6 +40,7 @@ function OrderHistoryPage() {
         description: 'View your Swati subscription details.',
         orderHeader: 'Order number',
         plan: 'Subscription plan',
+        price: 'Price',
         startDate: 'Start date',
         expiryDate: 'Expiry date',
         loading: 'Loading your subscription…',
@@ -59,6 +61,7 @@ function OrderHistoryPage() {
         description: 'మీ స్వాతి సభ్యత్వ వివరాలను చూడండి.',
         orderHeader: 'ఆర్డర్ నంబర్',
         plan: 'సభ్యత్వ ప్లాన్',
+        price: 'ధర',
         startDate: 'ప్రారంభ తేదీ',
         expiryDate: 'ముగింపు తేదీ',
         loading: 'మీ సభ్యత్వం లోడ్ అవుతోంది…',
@@ -117,6 +120,16 @@ function OrderHistoryPage() {
     }).format(date)
   }
 
+  const formatPrice = (price: string | number | null) => {
+    if (price === null || price === '') return '—'
+    const amount = Number(price)
+    return Number.isFinite(amount)
+      ? new Intl.NumberFormat(isEnglish ? 'en-IN' : 'te-IN', {
+          maximumFractionDigits: 2,
+        }).format(amount)
+      : String(price)
+  }
+
   function canCancelSubscription(startDate: string) {
     const startTime = new Date(startDate).getTime()
     const elapsedTime = Date.now() - startTime
@@ -131,8 +144,8 @@ function OrderHistoryPage() {
   }
 
   return (
-    <section className="mx-auto max-w-5xl px-5 py-10 sm:px-6 sm:py-14">
-      <div className="flex flex-col gap-5 border-b border-stone-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <section className="mx-auto max-w-5xl px-5 py-6 sm:px-6 sm:py-10">
+      <div className="flex flex-col gap-5 border-b border-stone-200 pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-telugu text-2xl font-bold text-stone-900 sm:text-3xl">
             {copy.title}
@@ -203,11 +216,12 @@ function OrderHistoryPage() {
 
       {planQuery.isSuccess && planQuery.data.length > 0 && (
         <div className="mt-8 overflow-x-auto rounded-xl border border-stone-200 bg-white shadow-sm">
-          <table className="w-full min-w-[760px] border-collapse text-left">
+          <table className="w-full min-w-[880px] border-collapse text-left">
             <thead className="bg-stone-100 text-xs font-semibold uppercase tracking-wide text-stone-600">
               <tr>
                 <th scope="col" className="px-5 py-3">{copy.orderHeader}</th>
                 <th scope="col" className="px-5 py-3">{copy.plan}</th>
+                <th scope="col" className="px-5 py-3">{copy.price}</th>
                 <th scope="col" className="px-5 py-3">{copy.startDate}</th>
                 <th scope="col" className="px-5 py-3">{copy.expiryDate}</th>
                 <th scope="col" className="px-5 py-3">{copy.actions}</th>
@@ -218,6 +232,7 @@ function OrderHistoryPage() {
                 <tr key={plan.orderNo} className="transition-colors hover:bg-stone-50">
                   <td className="px-5 py-4 font-semibold">#{plan.orderNo}</td>
                   <td className="px-5 py-4 font-telugu font-semibold">{plan.planName}</td>
+                  <td className="px-5 py-4">{formatPrice(plan.price)}</td>
                   <td className="px-5 py-4">{formatDate(plan.startDate)}</td>
                   <td className="px-5 py-4">{formatDate(plan.expiryDate)}</td>
                   <td className="px-5 py-4">
