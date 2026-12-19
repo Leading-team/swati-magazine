@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, BookOpen, Eye, EyeOff, LockKeyhole, Mail, Phone, UserRound } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Phone, UserRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useLanguage } from '../lib/language'
 import { saveSubscriberSession } from '../lib/subscriberSession'
@@ -42,6 +42,7 @@ const copy = {
     loadingCountries: 'Loading countries…',
     countriesUnavailable: 'Countries could not be loaded. Please try again later.',
     password: 'Password',
+    passwordRequired: 'Please enter your password.',
     showPassword: 'Show password',
     hidePassword: 'Hide password',
     confirmPassword: 'Confirm password',
@@ -82,6 +83,7 @@ const copy = {
     loadingCountries: 'దేశాలు లోడ్ అవుతున్నాయి…',
     countriesUnavailable: 'దేశాలను లోడ్ చేయలేకపోయాము. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.',
     password: 'పాస్‌వర్డ్',
+    passwordRequired: 'దయచేసి మీ పాస్‌వర్డ్ నమోదు చేయండి.',
     showPassword: 'పాస్‌వర్డ్ చూపించు',
     hidePassword: 'పాస్‌వర్డ్ దాచు',
     confirmPassword: 'పాస్‌వర్డ్ నిర్ధారించండి',
@@ -139,6 +141,7 @@ function LoginPage() {
   const [mode, setMode] = useState<AccountMode>('login')
   const [notice, setNotice] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [passwordValue, setPasswordValue] = useState('')
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false)
   const [signupCountryId, setSignupCountryId] = useState('')
@@ -172,6 +175,11 @@ function LoginPage() {
     if (mode === 'login') {
       const email = String(formData.get('email') ?? '').trim()
       const password = String(formData.get('password') ?? '')
+      if (!password) {
+        setNotice(text.passwordRequired)
+        return
+      }
+
       setIsSubmitting(true)
       setNotice('')
 
@@ -185,7 +193,7 @@ function LoginPage() {
           }
           saveSubscriberSession(session)
           queryClient.setQueryData(['subscriberSession'], session)
-          await navigate({ to: '/order-history' })
+          await navigate({ to: '/' })
         } else {
           setNotice(subscriber.message || text.loginFailed)
         }
@@ -224,6 +232,7 @@ function LoginPage() {
           countryId: Number(signupCountry.country_id),
         })
         setMode('login')
+        setPasswordValue('')
         setNotice(text.signupSuccess)
       } catch (error) {
         setNotice(error instanceof Error ? error.message : text.signupRequestFailed)
@@ -239,6 +248,7 @@ function LoginPage() {
 
   function changeMode(nextMode: AccountMode) {
     setMode(nextMode)
+    setPasswordValue('')
     setNotice('')
   }
 
@@ -261,18 +271,13 @@ function LoginPage() {
           <div className="h-1.5 bg-brand-crimson" />
           <div className="p-6 sm:p-9">
             <div className="mb-7 text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#fff1e5] text-brand-crimson">
-                <BookOpen aria-hidden="true" className="h-6 w-6" />
-              </span>
-              {/* <p className="mt-4 font-telugu text-xs font-bold uppercase tracking-[0.18em] text-brand-crimson">
-                {text.title}
-              </p> */}
               <h1 className="mt-2 font-telugu text-2xl font-bold text-stone-900">{formTitle}</h1>
               {/* <p className="mt-2 font-telugu text-sm leading-6 text-stone-600">{formDescription}</p> */}
             </div>
 
             <form
               onSubmit={handleSubmit}
+              autoComplete="off"
               className={mode === 'signup' ? 'grid gap-4 sm:grid-cols-2' : 'grid gap-4'}
             >
               {mode === 'signup' && (
@@ -377,7 +382,9 @@ function LoginPage() {
                       id="password"
                       name="password"
                       type={isPasswordVisible ? 'text' : 'password'}
-                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                      autoComplete={mode === 'login' ? 'off' : 'new-password'}
+                      value={passwordValue}
+                      onChange={(event) => setPasswordValue(event.target.value)}
                       required
                       minLength={mode === 'signup' ? 8 : undefined}
                       className="h-11 w-full rounded-lg border border-stone-300 bg-stone-50 pl-10 pr-10 text-sm text-stone-900 outline-none transition focus:border-brand-crimson focus:ring-2 focus:ring-brand-crimson/15"

@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { LogIn, LogOut, Menu, UserRound } from 'lucide-react'
+import { LogOut, Menu, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { useLanguage } from '../lib/language'
 import { getAllMenus, getMenuSectionsById } from '../lib/menus'
@@ -12,6 +12,7 @@ import {
 } from '../lib/subscriberSession'
 import brandImage from '../assets/header-brand.jpg'
 import wordmarkImage from '../assets/header-wordmark.jpg'
+import loginNowImage from '../assets/loginnow.webp'
 
 
 type MenuItem = {
@@ -191,35 +192,55 @@ export function SiteHeader() {
             <option value="en">English</option>
           </select>
 
-          {subscriberSession && (
-            <Link
-              to="/order-history"
-              preload="intent"
-              aria-label={language === 'te' ? 'ఆర్డర్ చరిత్ర' : 'Order history'}
-              title={subscriberSession.subscriber_name}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-brand-crimson text-brand-crimson transition-colors hover:bg-red-50"
-            >
-              <UserRound aria-hidden="true" className="h-4 w-4 shrink-0" />
-            </Link>
-          )}
-
           {subscriberSession ? (
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md bg-brand-crimson px-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-darkRed sm:px-3"
-            >
-              <LogOut aria-hidden="true" className="h-4 w-4" />
-              {logoutLabel}
-            </button>
+            <div className="group relative shrink-0">
+              <button
+                type="button"
+                aria-label={subscriberSession.subscriber_name}
+                aria-haspopup="menu"
+                title={subscriberSession.subscriber_name}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-brand-crimson text-brand-crimson transition-colors hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-brand-crimson/30"
+              >
+                <UserRound aria-hidden="true" className="h-4 w-4 shrink-0" />
+              </button>
+              <div
+                role="menu"
+                className="invisible absolute right-0 top-full z-50 mt-1 w-44 translate-y-1 rounded-md border border-stone-200 bg-white py-1 opacity-0 shadow-lg transition-all duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100"
+              >
+                <Link
+                  to="/order-history"
+                  preload="intent"
+                  role="menuitem"
+                  className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-stone-800 hover:bg-red-50 hover:text-brand-crimson"
+                >
+                  <UserRound aria-hidden="true" className="h-4 w-4" />
+                  {language === 'te' ? 'ఆర్డర్ చరిత్ర' : 'Order history'}
+                </Link>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleLogout}
+                  className="flex w-full items-center gap-2 px-3 py-2 text-sm font-medium text-stone-800 hover:bg-red-50 hover:text-brand-crimson"
+                >
+                  <LogOut aria-hidden="true" className="h-4 w-4" />
+                  {logoutLabel}
+                </button>
+              </div>
+            </div>
           ) : (
             <Link
               to="/login"
               preload="intent"
-              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md bg-brand-crimson px-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-darkRed sm:px-3"
+              aria-label={loginLabel}
+              title={loginLabel}
+              className="inline-flex h-8 shrink-0 items-center transition-opacity hover:opacity-90"
             >
-              <LogIn aria-hidden="true" className="h-4 w-4" />
-              {loginLabel}
+              <img
+                src={loginNowImage}
+                alt=""
+                aria-hidden="true"
+                className="h-20 w-auto object-contain"
+              />
             </Link>
           )}
 

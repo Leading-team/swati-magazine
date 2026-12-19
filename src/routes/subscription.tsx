@@ -98,6 +98,7 @@ const pageCopy = {
     deliveryMethod: 'డెలివరీ విధానం',
     post: 'పోస్ట్',
     fastCourier: 'ఫాస్ట్ కొరియర్',
+    airParcel: 'ఎయిర్ పార్సెల్',
     orderSummary: 'ఆర్డర్ వివరాలు',
     subscriptionPlan: 'సభ్యత్వ ప్లాన్',
     deliveryTo: 'డెలివరీ చిరునామా:',
@@ -174,6 +175,7 @@ const pageCopy = {
     deliveryMethod: 'Delivery method',
     post: 'Post',
     fastCourier: 'Fast Courier',
+    airParcel: 'Air Parcel',
     orderSummary: 'Order summary',
     subscriptionPlan: 'Subscription plan',
     deliveryTo: 'Delivery to',
@@ -330,6 +332,7 @@ function SubscriptionPage() {
     countries.find((item) => String(item.country_id) === countryId) ||
     countries.find((item) => item.countrycode?.trim().toUpperCase() === 'IND') ||
     countries[0]
+  const isIndia = ['IN', 'IND'].includes(country?.countrycode?.trim().toUpperCase() || '')
   const selectedLanguage =
     offerLanguages.find((item) => item.code === selectedLanguageCode) ||
     offerLanguages.find((item) => item.code === 'en') ||
@@ -362,8 +365,9 @@ function SubscriptionPage() {
       selectedOffer.countryId !== String(country.country_id),
   )
   const courierPrice = Number(selectedOffer?.plan.Courier_Price)
+  const hasCourier = !isIndia || deliveryMethod === 'fastCourier'
   const courierCharge =
-    deliveryMethod === 'fastCourier' && Number.isFinite(courierPrice) && courierPrice > 0
+    hasCourier && Number.isFinite(courierPrice) && courierPrice > 0
       ? courierPrice
       : 0
   const checkoutAmount = selectedOffer
@@ -486,7 +490,7 @@ function SubscriptionPage() {
     const subscriptionPrice = Number(plan.Price)
     const planCourierPrice = Number(plan.Courier_Price)
     const hasCourier =
-      deliveryMethod === 'fastCourier' &&
+      (!isIndia || deliveryMethod === 'fastCourier') &&
       Number.isFinite(planCourierPrice) &&
       planCourierPrice > 0
     const amount = subscriptionPrice + (hasCourier ? planCourierPrice : 0)
@@ -784,30 +788,44 @@ function SubscriptionPage() {
                 <legend className="px-1 font-telugu text-xs font-semibold text-stone-700">
                   {copy.deliveryMethod}
                 </legend>
-                <div className="flex flex-wrap gap-x-5 gap-y-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 font-telugu text-sm text-stone-700">
+                {isIndia ? (
+                  <div className="flex flex-wrap gap-x-5 gap-y-2">
+                    <label className="inline-flex cursor-pointer items-center gap-2 font-telugu text-sm text-stone-700">
+                      <input
+                        type="radio"
+                        name="deliveryMethod"
+                        value="post"
+                        checked={deliveryMethod === 'post'}
+                        onChange={() => setDeliveryMethod('post')}
+                        className="accent-brand-crimson"
+                      />
+                      {copy.post}
+                    </label>
+                    <label className="inline-flex cursor-pointer items-center gap-2 font-telugu text-sm text-stone-700">
+                      <input
+                        type="radio"
+                        name="deliveryMethod"
+                        value="fastCourier"
+                        checked={deliveryMethod === 'fastCourier'}
+                        onChange={() => setDeliveryMethod('fastCourier')}
+                        className="accent-brand-crimson"
+                      />
+                      {copy.fastCourier}
+                    </label>
+                  </div>
+                ) : (
+                  <label className="inline-flex items-center gap-2 py-1 font-telugu text-sm text-stone-700">
                     <input
                       type="radio"
                       name="deliveryMethod"
-                      value="post"
-                      checked={deliveryMethod === 'post'}
-                      onChange={() => setDeliveryMethod('post')}
+                      value="airParcel"
+                      checked
+                      readOnly
                       className="accent-brand-crimson"
                     />
-                    {copy.post}
+                    {copy.airParcel}
                   </label>
-                  <label className="inline-flex cursor-pointer items-center gap-2 font-telugu text-sm text-stone-700">
-                    <input
-                      type="radio"
-                      name="deliveryMethod"
-                      value="fastCourier"
-                      checked={deliveryMethod === 'fastCourier'}
-                      onChange={() => setDeliveryMethod('fastCourier')}
-                      className="accent-brand-crimson"
-                    />
-                    {copy.fastCourier}
-                  </label>
-                </div>
+                )}
               </fieldset>
               <div className="flex items-center justify-between border-t border-stone-200 pt-4 font-telugu font-bold text-stone-900">
                 <span>{copy.total}</span>

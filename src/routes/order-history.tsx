@@ -47,7 +47,7 @@ function OrderHistoryPage() {
         loading: 'Loading your subscription…',
         loadError: 'We could not load your order history. Please try again.',
         signInRequired: 'Sign in to view your subscription details.',
-        noPlans: 'No active subscription plans found for this subscriber.',
+        noPlans: "You don't have any orders yet.",
         signIn: 'Sign in',
         retry: 'Retry',
         actions: 'Actions',
@@ -68,7 +68,7 @@ function OrderHistoryPage() {
         loading: 'మీ సభ్యత్వం లోడ్ అవుతోంది…',
         loadError: 'మీ ఆర్డర్ చరిత్రను లోడ్ చేయలేకపోయాము. మళ్లీ ప్రయత్నించండి.',
         signInRequired: 'మీ సభ్యత్వ వివరాలను చూడటానికి లాగిన్ చేయండి.',
-        noPlans: 'ఈ చందాదారునికి క్రియాశీల సభ్యత్వ ప్లాన్‌లు లేవు.',
+        noPlans: 'మీ ఖాతాలో ఇంకా ఆర్డర్లు లేవు.',
         signIn: 'లాగిన్ చేయండి',
         retry: 'మళ్లీ ప్రయత్నించండి',
         actions: 'చర్యలు',
@@ -195,22 +195,20 @@ function OrderHistoryPage() {
         </div>
       )}
 
-      {planQuery.isError && (
+      {planQuery.isError && !isNoActivePlanError && (
         <div role="alert" className="mt-8 rounded-2xl border border-rose-200 bg-rose-50 px-6 py-8 text-center text-sm text-rose-800">
           {planQuery.error instanceof Error ? planQuery.error.message : copy.loadError}
-          {!isNoActivePlanError && (
-            <button
-              type="button"
-              className="ml-2 font-bold underline underline-offset-2"
-              onClick={() => void planQuery.refetch()}
-            >
-              {copy.retry}
-            </button>
-          )}
+          <button
+            type="button"
+            className="ml-2 font-bold underline underline-offset-2"
+            onClick={() => void planQuery.refetch()}
+          >
+            {copy.retry}
+          </button>
         </div>
       )}
 
-      {planQuery.isSuccess && planQuery.data.length === 0 && (
+      {(isNoActivePlanError || (planQuery.isSuccess && planQuery.data.length === 0)) && (
         <p role="status" className="mt-8 rounded-2xl border border-stone-200 bg-white px-6 py-8 text-center text-sm text-stone-600">
           {copy.noPlans}
         </p>
