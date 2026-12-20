@@ -5,7 +5,7 @@ import { getAllMenus, getMenuSectionsById } from "../lib/menus";
 import { useLanguage } from "../lib/language";
 import type { MenuSectionResponse } from "../data/homepage-fallback";
 import coverE2 from "../assets/E2.jpg";
-import heroBook from "../assets/edition-bg.jpg";
+import heroBook from "../assets/edition-bg.jpeg";
 
 export const Route = createFileRoute("/journey")({
   head: () => ({
