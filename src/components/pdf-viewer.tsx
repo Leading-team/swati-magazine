@@ -1,10 +1,10 @@
 import { Document, Page, pdfjs } from "react-pdf"
-import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url"
+import PdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?worker"
 import { useEffect, useRef, useState } from "react"
 import "react-pdf/dist/Page/AnnotationLayer.css"
 import "react-pdf/dist/Page/TextLayer.css"
 
-pdfjs.GlobalWorkerOptions.workerSrc = pdfWorker
+pdfjs.GlobalWorkerOptions.workerPort = new PdfWorker()
 
 type PdfViewerProps = {
   file: string
@@ -21,6 +21,12 @@ export default function PdfViewer({
   const [pageWidth, setPageWidth] = useState(0)
   const [pageCount, setPageCount] = useState(0)
   const [hasError, setHasError] = useState(false)
+  const [errorMessage, setErrorMessage] = useState("")
+
+  function handleLoadError(error: Error) {
+    setErrorMessage(error.message)
+    setHasError(true)
+  }
 
   useEffect(() => {
     const container = containerRef.current
@@ -48,12 +54,16 @@ export default function PdfViewer({
       {hasError ? (
         <p role="alert" className="py-6 text-center text-sm text-red-700">
           {isEnglish ? "The PDF could not be displayed." : "PDFను చూపించలేకపోయాము."}
+          {errorMessage && (
+            <span className="mt-1 block text-xs text-stone-600">{errorMessage}</span>
+          )}
         </p>
       ) : (
         <Document
           file={file}
           onLoadSuccess={({ numPages }) => setPageCount(numPages)}
-          onLoadError={() => setHasError(true)}
+          onLoadError={handleLoadError}
+          onSourceError={handleLoadError}
           loading={
             <p role="status" className="py-6 text-center text-sm text-stone-600">
               {isEnglish ? "Loading PDF…" : "PDF లోడ్ అవుతోంది…"}
