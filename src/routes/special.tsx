@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import sp1Image from "../assets/SP11.webp";
 import sp2Image from "../assets/SP1.webp";
 import sp8Image from "../assets/SP8.webp";
@@ -67,6 +67,8 @@ This is a welcome change.`,
   },
 ]
 
+const PdfViewer = lazy(() => import("../components/pdf-viewer"))
+
 export const Route = createFileRoute("/special")({
   head: () => ({
     meta: [
@@ -97,14 +99,19 @@ function SpecialPage() {
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             {isEnglish ? "Back to special articles" : "ప్రత్యేక కథనాలకు తిరిగి వెళ్లండి"}
           </button>
-          <h1 className={`mt-4 text-2xl font-bold text-stone-950 sm:text-3xl ${isEnglish ? "font-serif" : "font-telugu"}`}>
-            {isEnglish ? selectedArticle.titleEn : selectedArticle.titleTe}
-          </h1>
-          <iframe
-            title={isEnglish ? selectedArticle.titleEn : selectedArticle.titleTe}
-            src={`${selectedArticle.pdf}#toolbar=0&navpanes=0`}
-            className="mt-5 h-[75vh] min-h-[480px] w-full rounded-lg border border-stone-200 bg-white"
-          />
+          <Suspense
+            fallback={
+              <p role="status" className="mt-1 min-h-[75vh] rounded-lg border border-stone-200 bg-[#fffdf8] py-6 text-center text-sm text-stone-600">
+                {isEnglish ? "Loading PDF…" : "PDF లోడ్ అవుతోంది…"}
+              </p>
+            }
+          >
+            <PdfViewer
+              file={selectedArticle.pdf}
+              title={isEnglish ? selectedArticle.titleEn : selectedArticle.titleTe}
+              isEnglish={isEnglish}
+            />
+          </Suspense>
         </section>
       ) : (
         <>
