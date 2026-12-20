@@ -1,14 +1,71 @@
-import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { getAllMenus, getMenuSectionsById } from "../lib/menus";
+import { ArrowLeft } from "lucide-react";
+import { useState } from "react";
+import sp1Image from "../assets/SP11.webp";
+import sp2Image from "../assets/SP1.webp";
+import sp8Image from "../assets/SP8.webp";
+import sp11Image from "../assets/SP4.jpeg";
+import vijayPdf from "../assets/Vijay article.pdf?url";
+import cannesPdf from "../assets/CAMMES.pdf?url";
+import interviewPdf from "../assets/interview.pdf?url";
+import literaturePdf from "../assets/Telugu Sahitya Vaibhavam.pdf?url";
 import { useLanguage } from "../lib/language";
-import type { MenuSectionResponse } from "../data/homepage-fallback";
-import coverE2 from "../assets/E2.jpg";
 
-type NavigationMenu = {
-  id: number | string
-  to: string
+type SpecialArticle = {
+  titleTe: string
+  titleEn: string
+  descriptionTe: string
+  descriptionEn: string
+  image: string
+  pdf: string
 }
+
+const articles: SpecialArticle[] = [
+  {
+    titleTe: "తమిళనాడుకి నూతన నాయకత్వం",
+    titleEn: "Tamil Nadu’s New Leadership",
+    descriptionTe: `తమిళ సినిమాలలో భారీ డైలాగ్‌లు, భరించలేని కామెడీ, తల తోకలేని సస్పెన్స్‌ డ్రామాలు.
+
+అటువంటి సినీ నేపథ్యం నుంచి వచ్చి, ఎన్నికల్లో గెలిచిన విజయ్‌కి ప్రభుత్వ ఏర్పాటు ముందు గవర్నర్‌ చూపించిన సస్పెన్స్‌కి, ఆయన మిత్రపక్షాలు మీడియాలో పలికిన భారీ డైలాగ్‌లు, విజయ్ పార్టీ కార్యకర్తలు సామాజిక మాధ్యమాల ద్వారా ఇమోజీలతో కామెడీ అంశం చూసి తమిళ ఓటర్లు ఎలాంటి భావోద్వేగాలకు గురయ్యారో!
+
+తమిళనాడులో ఎటువంటి రాజకీయ సంక్షోభం తలెత్తినా, తీవ్ర భావోద్వేగాలతో తమ మీద పెట్రోల్ పోసుకుని అంటించుకుని, అర్థం పర్థం లేని ప్రాణత్యాగాలు చేసే సంప్రదాయం ఈసారి కనిపించలేదు.
+
+ఇది స్వాగతించిన మార్పు.`,
+    descriptionEn: `Tamil films are known for bombastic dialogues, unbearable comedy, and nonsensical suspense dramas.
+
+Vijay came from that cinematic background and won the election. Before he could form the government, the Governor created suspense, his allies delivered bombastic statements to the media, and Vijay’s party workers turned social media into a comedy show with emojis. One wonders what emotions Tamil voters went through!
+
+Whenever a political crisis arose in Tamil Nadu, people sometimes set themselves on fire in an emotional frenzy, making pointless sacrifices. That tradition was not seen this time.
+
+This is a welcome change.`,
+    image: sp1Image,
+    pdf: vijayPdf,
+  },
+  {
+    titleTe: "అంతర్జాతీయ సినీ సంబరం… కేన్స్ ఫిల్మ్ ఫెస్టివల్",
+    titleEn: "A Global Celebration of Cinema… Cannes Film Festival",
+    descriptionTe: `కేన్స్ ఫిల్మ్ ఫెస్టివల్ అనగానే గుర్తొచ్చే చిరునవ్వు ప్రపంచ వేదికపై సెలబ్రిటీలు. వారు ధరించిన ఆభరణాలు, యాక్సెసరీస్, వాటిని డిజైన్ చేసిన వాళ్లు అంతర్జాతీయ ఫ్యాషన్‌లో వచ్చేశారు. రెడ్ కార్పెట్‌పై నడిచిన సెలబ్రిటీలు వార్తల్లో నిలుస్తారు. వీటన్నా సినీ ప్రముఖులకు ఓ పండుగ. అసలింతకీ ఈ కేన్స్? ప్రపంచంలోని అత్యంత ప్రతిష్ఠాత్మకమైన చలన చిత్రోత్సవం ఇది.`,
+    descriptionEn: `When we hear of the Cannes Film Festival, the celebrities on the world stage are what first come to mind. Their jewellery and accessories, and the designers behind them, have become part of international fashion. Celebrities who walk the red carpet make headlines. For film personalities, all this is a grand celebration. What exactly is Cannes? It is one of the world’s most prestigious film festivals.`,
+    image: sp2Image,
+    pdf: cannesPdf,
+  },
+  {
+    titleTe: "WITH సూర్య AND జ్యోతిక",
+    titleEn: "With Suriya and Jyothika",
+    descriptionTe: `వెండితెరపైనే కాకుండా, నిజజీవితంలోనూ ఎంతోమందికి ఆదర్శంగా నిలిచిన మోస్ట్ బ్యూటిఫుల్ కపుల్ సూర్య, జ్యోతిక. వివాహబంధంలోకి అడుగుపెట్టి ఇరవై ఆరు సంవత్సరాలు పూర్తయిన సందర్భంగా ఇద్దరూ కలిసి ఇచ్చిన ఇంటర్వ్యూ విశేషాలు:`,
+    descriptionEn: `Suriya and Jyothika are a beautiful couple who have inspired many, not only on screen but in real life as well. Here are highlights from the interview they gave together to mark 26 years of marriage:`,
+    image: sp8Image,
+    pdf: interviewPdf,
+  },
+  {
+    titleTe: "తెలుగు సాహిత్య వైభవం!",
+    titleEn: "The Glory of Telugu Literature!",
+    descriptionTe: `భాషను ఉపయోగించి ప్రజల మనస్సుల్లో భావజాలపు బీజాలను నాటి, చారిత్రక సంస్కరణాలు సృష్టించవచ్చని ఫ్రెంచ్ విప్లవంలో రూసో, ఓల్టేర్ రుజువుచేశారు. ప్రతి సమాజం తన తన పుట్టు పూర్వోత్తరాల గురించి, సంస్కృతి సంప్రదాయాల గురించి, తన పూర్వ నడవడిక గురించి, తన ఆలోచనా విధానం గురించి, మరీ ముఖ్యంగా తన భాషలోని మాధుర్యాన్ని, మానసిక లక్షణాలను అది వెలిబుచ్చిన తీరు గురించి తెలుసుకోవాలంటే, తప్పనిసరిగా తన పూర్వీకులందించిన సాహిత్యాన్ని చదవాల్సిందే!`,
+    descriptionEn: `Rousseau and Voltaire demonstrated during the French Revolution that ideas can be sown in people’s minds through language and that historical reforms can be brought about. To understand a society’s origins, culture and traditions, past conduct and way of thinking—and, above all, the beauty of its language and how it reflects its character—we must read the literature passed down by its ancestors.`,
+    image: sp11Image,
+    pdf: literaturePdf,
+  },
+]
 
 export const Route = createFileRoute("/special")({
   head: () => ({
@@ -16,225 +73,91 @@ export const Route = createFileRoute("/special")({
       { title: "స్వాతి ప్రత్యేకం — Swathi Publications" },
       {
         name: "description",
-        content: "వంటలు, ఆరోగ్యం, ప్రయాణం, సంస్కృతి—స్వాతి ప్రత్యేక కథనాలు.",
+        content: "స్వాతి ప్రత్యేక కథనాలు.",
       },
     ],
   }),
   component: SpecialPage,
-});
-
-/*
-Previous static-page imports and data retained for reference:
-import { useState } from "react";
-import {
-  ArrowRight, BookOpen, Flower2, Heart, Home, Plane, Salad, Sparkles, Utensils,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import coverE1 from "../assets/E1.jpg";
-import coverE3 from "../assets/E3.jpg";
-
-const categories: { label: string; icon: LucideIcon }[] = [
-  { label: "అన్నీ", icon: Home },
-  { label: "ఫ్యాషన్ & అందం", icon: Sparkles },
-  { label: "ఆరోగ్యం", icon: Flower2 },
-  { label: "వంటలు", icon: Utensils },
-  { label: "ప్రయాణం", icon: Plane },
-  { label: "కుటుంబం", icon: Heart },
-  { label: "కథలు", icon: BookOpen },
-  { label: "జీవనశైలి", icon: Salad },
-];
-
-const stories = [
-  { category: "వంటలు", title: "రుచికరమైన వంటకాలతో ఆరోగ్యకరమైన భోజనం", description: "ప్రతి రోజూ కొత్త రుచులు, ఇంటిల్లిపాదికీ నచ్చే వంటలు.", image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=85" },
-  { category: "ఫ్యాషన్ & అందం", title: "సహజ సౌందర్యానికి చిన్న చిన్న చిట్కాలు", description: "మన ఇంట్లో దొరికే పదార్థాలతో అందాన్ని, ఆరోగ్యాన్ని కాపాడుకోండి.", image: coverE1 },
-  { category: "ఆరోగ్యం", title: "మనసుకు, శరీరానికి నూతనోత్సాహం", description: "ఆరోగ్యకరమైన అలవాట్లతో ఆనందమైన జీవితం.", image: coverE3 },
-  { category: "ప్రయాణం", title: "ప్రకృతి ఒడిలో మరచిపోలేని ప్రయాణం", description: "తెలుసుకోవాల్సిన అందమైన ప్రదేశాలు, ప్రయాణ విశేషాలు.", image: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=800&q=85" },
-  { category: "కుటుంబం", title: "కుటుంబంతో ఆనందంగా గడిపే సమయం", description: "బంధాలను మరింత బలపరిచే మధురమైన క్షణాలు.", image: coverE3 },
-  { category: "జీవనశైలి", title: "ఇంటిని అందంగా, ఆహ్లాదంగా మార్చుకోండి", description: "మీ ఇంటికి కొత్త కళను తీసుకొచ్చే సులభమైన ఆలోచనలు.", image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=85" },
-  { category: "కథలు", title: "మనసును హత్తుకునే కథలు", description: "కుటుంబమంతా కలిసి చదివి ఆనందించే కథా ప్రపంచం.", image: coverE2 },
-  { category: "వంటలు", title: "పండుగ వేళ ప్రత్యేకమైన వంటలు", description: "సంప్రదాయ రుచులతో మీ వేడుకలకు మరింత సందడి.", image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=85" },
-];
-*/
-
-const featuredImage =
-  "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1280&q=85";
-const featuredImageSrcSet = [640, 960, 1280, 1600]
-  .map(
-    (width) =>
-      `https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=${width}&q=85 ${width}w`,
-  )
-  .join(", ");
+})
 
 function SpecialPage() {
   const { language } = useLanguage()
-  const menusQuery = useQuery<NavigationMenu[]>({
-    queryKey: ["menus", language],
-    queryFn: ({ signal }) => getAllMenus({ language, signal }),
-    retry: false,
-    staleTime: 5 * 60 * 1000,
-  })
-  const fallbackMenusQuery = useQuery<NavigationMenu[]>({
-    queryKey: ["menus", "te"],
-    queryFn: ({ signal }) => getAllMenus({ language: "te", signal }),
-    enabled: language === "en",
-    retry: false,
-    staleTime: 5 * 60 * 1000,
-  })
-  const localizedSpecialMenu = menusQuery.data?.find(
-    (menu) => menu.to.replace(/\/+$/, "") === "/special",
-  )
-  const fallbackSpecialMenu = fallbackMenusQuery.data?.find(
-    (menu) => menu.to.replace(/\/+$/, "") === "/special",
-  )
-  const specialMenu =
-    language === "en"
-      ? fallbackSpecialMenu || localizedSpecialMenu
-      : localizedSpecialMenu
-  const specialSectionsQuery = useQuery<MenuSectionResponse[]>({
-    queryKey: ["menuSections", specialMenu?.id, language],
-    queryFn: ({ signal }) => {
-      if (specialMenu?.id == null) {
-        throw new Error("The special menu is unavailable.")
-      }
-      return getMenuSectionsById(specialMenu.id, { language, signal })
-    },
-    enabled:
-      specialMenu?.id != null &&
-      (language !== "en" || fallbackMenusQuery.isSuccess || fallbackMenusQuery.isError),
-    retry: false,
-    staleTime: 5 * 60 * 1000,
-  })
-  const images = (specialSectionsQuery.data || [])
-    .flatMap((menu) => menu.sections || [])
-    .flatMap((section) => section.tiles || [])
-    .filter((tile) => tile.image?.trim())
-    .map((tile) => ({
-      src: tile.image!.trim(),
-      alt: tile.title?.trim() || tile.titleEn?.trim() || "",
-    }))
+  const isEnglish = language === "en"
+  const [selectedArticle, setSelectedArticle] = useState<SpecialArticle | null>(null)
 
   return (
-    <div>
-      <main className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:px-6 lg:px-8">
-        <section className="relative isolate flex min-h-48 items-center overflow-hidden rounded-lg bg-stone-100 sm:min-h-64">
-          <img
-            src={featuredImage}
-            srcSet={featuredImageSrcSet}
-            sizes="(min-width: 1280px) 1248px, calc(100vw - 2rem)"
-            alt=""
-            onError={(event) => {
-              event.currentTarget.removeAttribute("srcset");
-              event.currentTarget.src = coverE2;
-            }}
-            className="absolute inset-0 -z-10 h-full w-full object-cover"
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+      {selectedArticle ? (
+        <section aria-label={isEnglish ? "Article PDF" : "కథనం PDF"}>
+          <button
+            type="button"
+            onClick={() => setSelectedArticle(null)}
+            className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold text-brand-crimson transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson ${isEnglish ? "font-serif" : "font-telugu"}`}
+          >
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            {isEnglish ? "Back to special articles" : "ప్రత్యేక కథనాలకు తిరిగి వెళ్లండి"}
+          </button>
+          <h1 className={`mt-4 text-2xl font-bold text-stone-950 sm:text-3xl ${isEnglish ? "font-serif" : "font-telugu"}`}>
+            {isEnglish ? selectedArticle.titleEn : selectedArticle.titleTe}
+          </h1>
+          <iframe
+            title={isEnglish ? selectedArticle.titleEn : selectedArticle.titleTe}
+            src={`${selectedArticle.pdf}#toolbar=0&navpanes=0`}
+            className="mt-5 h-[75vh] min-h-[480px] w-full rounded-lg border border-stone-200 bg-white"
           />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-white/95 via-white/75 to-white/5" />
-          <div className="max-w-xl px-6 py-8 sm:px-10 sm:py-12">
-
-            <h1 className="mt-2 font-serif text-3xl font-bold text-stone-900 sm:text-5xl">
-              స్వాతి ప్రత్యేకం
-            </h1>
-            <p className="mt-2 max-w-lg text-sm leading-6 text-stone-700 sm:text-base">
-              జీవనశైలి, ఆరోగ్యం, వంటలు, సంస్కృతి—మీ కోసం ఎన్నో ప్రత్యేక కథనాలు.
-            </p>
-          </div>
         </section>
+      ) : (
+        <>
+      <header className="mb-8 text-center">
+        <p className={`text-sm font-bold tracking-wide text-brand-crimson ${isEnglish ? "font-serif" : "font-telugu"}`}>
+          {isEnglish ? "Swati Special" : "స్వాతి ప్రత్యేకం"}
+        </p>
+        <h1 className={`mt-2 text-3xl font-bold text-stone-950 sm:text-4xl ${isEnglish ? "font-serif" : "font-telugu"}`}>
+          {isEnglish ? "Special Articles" : "ప్రత్యేక కథనాలు"}
+        </h1>
+      </header>
 
-        {/*
-        <nav aria-label="ప్రత్యేక కథనాల వర్గాలు" className="grid grid-cols-4 gap-2 sm:grid-cols-8">
-          {categories.map(({ label, icon: CategoryIcon }) => (
-            <button key={label} type="button" onClick={() => setSelectedCategory(label)}>
-              <CategoryIcon aria-hidden="true" className="h-5 w-5" />
-              {label}
-            </button>
-          ))}
-        </nav>
-
-        <section className="relative isolate grid min-h-52 items-center overflow-hidden rounded-lg bg-stone-100 sm:min-h-64 md:grid-cols-2">
-          <img src={featuredImage} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-white via-white/90 to-white/10 md:to-transparent" />
-          <div className="max-w-lg px-6 py-8 sm:px-10">
-            <span className="inline-block rounded bg-brand-crimson px-2 py-1 text-[10px] font-semibold text-white">
-              ఈ వారం ప్రత్యేకం
-            </span>
-            <h2 className="mt-3 font-serif text-2xl font-bold leading-snug text-stone-900 sm:text-3xl">
-              మన ఇంటిని అందంగా మార్చుకోవడం ఎలా?
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-stone-700">
-              చిన్న మార్పులతో మీ ఇంటికి కొత్త అందం తీసుకురావడానికి నిపుణుల సూచనలు.
-            </p>
-            <a href="#special-stories" className="mt-4 inline-flex items-center gap-2 rounded bg-brand-crimson px-4 py-2 text-xs font-semibold text-white hover:bg-brand-darkRed">
-              కథనాలు చదవండి
-            </a>
-          </div>
-        </section>
-
-        <section id="special-stories" className="scroll-mt-24">
-          <div className="mb-3 flex items-end justify-between border-b border-stone-200 pb-2">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-brand-crimson">Swathi Special</p>
-              <h2 className="mt-1 font-serif text-xl font-bold sm:text-2xl">
-                {selectedCategory === "అన్నీ" ? "ప్రత్యేక కథనాలు" : selectedCategory}
-              </h2>
+      <section
+        aria-label={isEnglish ? "Swati special articles" : "స్వాతి ప్రత్యేక కథనాలు"}
+        className="space-y-6"
+      >
+        {articles.map((article) => (
+          <article
+            key={article.titleTe}
+            className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
+          >
+            <div className="bg-stone-100">
+              <img
+                src={article.image}
+                alt={isEnglish ? article.titleEn : article.titleTe}
+                className="h-64 w-full object-cover md:h-full md:min-h-80"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
-            <span className="text-xs text-stone-600">{visibleStories.length} కథనాలు</span>
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {visibleStories.map((story) => (
-              <article key={story.title} className="overflow-hidden rounded-md border border-stone-200 bg-[#fffaf2] shadow-sm">
-                <img src={story.image} alt={story.title} className="aspect-[1.5] w-full object-cover" />
-                <div className="p-3">
-                  <span>{story.category}</span>
-                  <h3 className="mt-2 font-serif text-sm font-semibold leading-5 sm:text-base">{story.title}</h3>
-                  <p className="mt-1 line-clamp-2 text-xs leading-5 text-stone-600">{story.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-        */}
-
-        {/* {(menusQuery.error || specialSectionsQuery.error) && (
-          <p role="alert" className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            {specialSectionsQuery.error?.message || menusQuery.error?.message}
-          </p>
-        )} */}
-        {menusQuery.isLoading ||
-        (language === "en" && fallbackMenusQuery.isLoading) ||
-        specialSectionsQuery.isLoading ? (
-          <p role="status" className="py-8 text-center text-sm text-stone-600">
-            ప్రత్యేక చిత్రాలు లోడ్ అవుతున్నాయి…
-          </p>
-        ) : images.length > 0 ? (
-          <section aria-label="ప్రత్యేక చిత్రాలు" className="grid grid-cols-3 gap-3 py-5 sm:gap-5">
-            {images.map((image, index) => (
-              <div
-                key={`${image.src}-${index}`}
-                className="aspect-square w-full overflow-hidden rounded-lg bg-stone-100"
-              >
-                <img
-                  src={image.src}
-                  alt={image.alt}
-                  className="h-full w-full object-contain"
-                  loading="lazy"
-                  fetchPriority="low"
-                  decoding="async"
-                />
-              </div>
-            ))}
-          </section>
-        ) : (
-          !menusQuery.error &&
-          !specialSectionsQuery.error && (
-            <p className="py-8 text-center text-sm text-stone-600">
-              ప్రత్యేక చిత్రాలు ప్రస్తుతం అందుబాటులో లేవు.
-            </p>
-          )
-        )}
-      </main>
-    </div>
-  );
+            <div className="flex flex-col justify-center p-5 sm:p-8">
+              <h2 className={`text-xl font-bold leading-relaxed text-stone-950 sm:text-2xl ${isEnglish ? "font-serif" : "font-telugu"}`}>
+                <a
+                  href={article.pdf}
+                  onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                    event.preventDefault()
+                    setSelectedArticle(article)
+                  }}
+                  className="rounded-sm hover:text-brand-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson"
+                >
+                  {isEnglish ? article.titleEn : article.titleTe}
+                </a>
+              </h2>
+              <p className={`mt-4 whitespace-pre-line text-sm leading-7 text-stone-700 sm:text-base sm:leading-8 ${isEnglish ? "font-serif" : "font-telugu"}`}>
+                {isEnglish ? article.descriptionEn : article.descriptionTe}
+              </p>
+            </div>
+          </article>
+        ))}
+      </section>
+        </>
+      )}
+    </main>
+  )
 }

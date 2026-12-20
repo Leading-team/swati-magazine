@@ -472,12 +472,9 @@ function IndexComponent() {
                   <h3 className="mt-2 font-telugu text-xs font-bold text-stone-800">
                     {description}
                   </h3>
-                  <a
-                    href={`mailto:${contact.email}`}
-                    className="mt-1 break-all text-[10px] leading-4 text-stone-600 hover:text-brand-crimson"
-                  >
+                  <span className="mt-1 break-all text-[10px] font-bold leading-4 text-brand-crimson">
                     {contact.email}
-                  </a>
+                  </span>
                 </div>
               )
             })}

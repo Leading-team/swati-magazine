@@ -1,5 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { alpha3ToAlpha2 } from 'i18n-iso-countries'
+import { isSupportedCountry, isValidPhoneNumber } from 'libphonenumber-js'
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Phone, UserRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useLanguage } from '../lib/language'
@@ -37,6 +39,8 @@ const copy = {
     name: 'Full name',
     email: 'Email address',
     phone: 'Mobile number',
+    phoneCountryUnavailable: 'Phone number validation is unavailable for the selected country.',
+    invalidPhoneNumber: 'Enter a valid mobile number for the selected country.',
     country: 'Country',
     selectCountry: 'Select a country',
     loadingCountries: 'Loading countries…',
@@ -57,6 +61,8 @@ const copy = {
     loginRequestFailed: 'Unable to sign in right now. Please try again.',
     signupRequestFailed: 'Unable to create your account right now. Please try again.',
     passwordMismatch: 'The passwords do not match.',
+    emailAlreadyExists: 'This email ID already exists.',
+    pleaseTrySignIn: 'Please try sign in.',
     unavailable: 'Account services are not connected yet. Please try again later.',
     passwordHint: 'Use at least 8 characters, including uppercase and lowercase letters, a number, and a symbol.',
     passwordWeak: 'Use at least 8 characters, including uppercase and lowercase letters, a number, and a symbol.',
@@ -78,6 +84,8 @@ const copy = {
     name: 'పూర్తి పేరు',
     email: 'ఇమెయిల్ చిరునామా',
     phone: 'మొబైల్ నంబర్',
+    phoneCountryUnavailable: 'ఎంచుకున్న దేశానికి ఫోన్ నంబర్ ధృవీకరణ అందుబాటులో లేదు.',
+    invalidPhoneNumber: 'ఎంచుకున్న దేశానికి సరైన మొబైల్ నంబర్‌ను నమోదు చేయండి.',
     country: 'దేశం',
     selectCountry: 'దేశాన్ని ఎంచుకోండి',
     loadingCountries: 'దేశాలు లోడ్ అవుతున్నాయి…',
@@ -98,6 +106,8 @@ const copy = {
     loginRequestFailed: 'ఇప్పుడు లాగిన్ చేయలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.',
     signupRequestFailed: 'ఇప్పుడు ఖాతా సృష్టించలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.',
     passwordMismatch: 'పాస్‌వర్డ్‌లు సరిపోలలేదు.',
+    emailAlreadyExists: 'ఈ ఇమెయిల్ ID ఇప్పటికే ఉంది.',
+    pleaseTrySignIn: 'దయచేసి లాగిన్ చేయడానికి ప్రయత్నించండి.',
     unavailable: 'ఖాతా సేవలు ఇంకా అనుసంధానించబడలేదు. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.',
     passwordHint: 'కనీసం 8 అక్షరాలు, పెద్ద మరియు చిన్న అక్షరాలు, ఒక సంఖ్య, ఒక గుర్తు ఉపయోగించండి.',
     passwordWeak: 'కనీసం 8 అక్షరాలు, పెద్ద మరియు చిన్న అక్షరాలు, ఒక సంఖ్య, ఒక గుర్తు ఉపయోగించండి.',
@@ -125,6 +135,17 @@ function getCountryName(code?: string) {
   }
 }
 
+function getPhoneRegion(countryCode?: string) {
+  const normalizedCode = countryCode?.trim().toUpperCase()
+  if (!normalizedCode) return undefined
+
+  const regionCode = normalizedCode.length === 3
+    ? alpha3ToAlpha2(normalizedCode)
+    : normalizedCode
+
+  return regionCode && isSupportedCountry(regionCode) ? regionCode : undefined
+}
+
 function isStrongPassword(password: string) {
   return password.length >= 8 &&
     /[a-z]/.test(password) &&
@@ -140,6 +161,7 @@ function LoginPage() {
   const queryClient = useQueryClient()
   const [mode, setMode] = useState<AccountMode>('login')
   const [notice, setNotice] = useState('')
+  const [showSignInAction, setShowSignInAction] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [passwordValue, setPasswordValue] = useState('')
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
@@ -160,6 +182,7 @@ function LoginPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setShowSignInAction(false)
     const formData = new FormData(event.currentTarget)
     const signupPassword = String(formData.get('password') ?? '')
     if (mode === 'signup' && !isStrongPassword(signupPassword)) {
@@ -214,12 +237,21 @@ function LoginPage() {
         setNotice(text.countriesUnavailable)
         return
       }
+      const phoneRegion = getPhoneRegion(signupCountry.countrycode)
+      if (!phoneRegion) {
+        setNotice(text.phoneCountryUnavailable)
+        return
+      }
+      if (!isValidPhoneNumber(phone, phoneRegion)) {
+        setNotice(text.invalidPhoneNumber)
+        return
+      }
 
       setIsSubmitting(true)
       setNotice('')
 
       try {
-        await addNewSubscriber({
+        const result = await addNewSubscriber({
           fullName,
           email,
           phone,
@@ -231,6 +263,11 @@ function LoginPage() {
           password: signupPassword,
           countryId: Number(signupCountry.country_id),
         })
+        if (result?.isExisting === true) {
+          setNotice(text.emailAlreadyExists)
+          setShowSignInAction(true)
+          return
+        }
         setMode('login')
         setPasswordValue('')
         setNotice(text.signupSuccess)
@@ -250,6 +287,7 @@ function LoginPage() {
     setMode(nextMode)
     setPasswordValue('')
     setNotice('')
+    setShowSignInAction(false)
   }
 
   const formTitle = mode === 'login'
@@ -323,8 +361,12 @@ function LoginPage() {
                         name="phone"
                         type="tel"
                         autoComplete="tel"
+                        inputMode="tel"
                         required
                         maxLength={20}
+                        onChange={(event) => {
+                          event.currentTarget.value = event.currentTarget.value.replace(/[^0-9+\s().-]/g, '')
+                        }}
                         className="h-11 w-full rounded-lg border border-stone-300 bg-stone-50 pl-10 pr-3 text-sm text-stone-900 outline-none transition focus:border-brand-crimson focus:ring-2 focus:ring-brand-crimson/15"
                       />
                     </span>
@@ -437,12 +479,21 @@ function LoginPage() {
               )}
 
               {notice && (
-                <p
+                <div
                   role="status"
                   className={`rounded-lg border border-amber-200 bg-amber-50 p-3 font-telugu text-sm text-amber-900 ${mode === 'signup' ? 'sm:col-span-2' : ''}`}
                 >
-                  {notice}
-                </p>
+                  <span>{notice}</span>
+                  {showSignInAction && (
+                    <button
+                      type="button"
+                      onClick={() => changeMode('login')}
+                      className="ml-1 font-bold text-brand-crimson underline underline-offset-2"
+                    >
+                      {text.pleaseTrySignIn}
+                    </button>
+                  )}
+                </div>
               )}
 
               {mode === 'signup' && (
@@ -454,7 +505,11 @@ function LoginPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className={`mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-crimson px-4 font-telugu text-sm font-bold text-white transition-colors hover:bg-brand-darkRed focus:outline-none focus:ring-2 focus:ring-brand-crimson focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 ${mode === 'signup' ? 'sm:col-span-2' : ''}`}
+                className={`mt-1 inline-flex items-center justify-center gap-2 rounded-lg bg-brand-crimson font-telugu font-bold text-white transition-colors hover:bg-brand-darkRed focus:outline-none focus:ring-2 focus:ring-brand-crimson focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 ${
+                  mode === 'login'
+                    ? 'h-14 px-6 text-base'
+                    : 'h-11 px-4 text-sm'
+                } ${mode === 'signup' ? 'sm:col-span-2' : ''}`}
               >
                 {mode === 'login'
                   ? isSubmitting
