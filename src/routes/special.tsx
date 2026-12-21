@@ -128,18 +128,7 @@ function SpecialPage() {
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             {isEnglish ? "Back to special articles" : "ప్రత్యేక కథనాలకు తిరిగి వెళ్లండి"}
           </button>
-          <Suspense
-            fallback={
-              <div role="status" aria-label={isEnglish ? "Loading PDF" : "PDF లోడ్ అవుతోంది"} className="mx-auto max-w-md py-8">
-                <div className="mb-2 text-xs font-semibold text-stone-700">
-                  {isEnglish ? "Loading PDF" : "PDF లోడ్ అవుతోంది"}
-                </div>
-                <div className="h-2.5 overflow-hidden rounded-full bg-stone-200">
-                  <div className="h-full w-2/5 animate-pulse rounded-full bg-brand-crimson" />
-                </div>
-              </div>
-            }
-          >
+          <Suspense fallback={null}>
             <PdfViewer
               key={selectedArticle.pdf}
               file={selectedArticle.pdf}

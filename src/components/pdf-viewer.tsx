@@ -29,12 +29,7 @@ export default function PdfViewer({
   const [pageAspectRatio, setPageAspectRatio] = useState(1.414)
   const [hasError, setHasError] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
-  const [loadProgress, setLoadProgress] = useState(0)
   const [renderedPageKey, setRenderedPageKey] = useState("")
-
-  useEffect(() => {
-    setLoadProgress(0)
-  }, [file])
 
   useEffect(() => {
     const container = containerRef.current
@@ -74,6 +69,9 @@ export default function PdfViewer({
       )
     : 0
   const pageHeight = Math.round(pageWidth * pageAspectRatio)
+  const renderKey = `${file}-${pageWidth}`
+  const isFirstPageRendered = renderedPageKey === renderKey
+  const renderingLabel = isEnglish ? "Rendering pages…" : "పేజీలు సిద్ధమవుతున్నాయి…"
 
   function handleLoadError(error: Error) {
     setErrorMessage(error.message)
@@ -85,49 +83,6 @@ export default function PdfViewer({
     setPageAspectRatio(viewport.height / viewport.width)
   }
 
-  function handleLoadProgress({ loaded, total }: { loaded: number; total: number }) {
-    if (total <= 0) {
-      setLoadProgress(0)
-      return
-    }
-    setLoadProgress(Math.min(95, Math.round((loaded / total) * 95)))
-  }
-
-  const progressLabel = isEnglish ? "Loading PDF" : "PDF లోడ్ అవుతోంది"
-  const renderingLabel = isEnglish ? "Rendering pages…" : "పేజీలు సిద్ధమవుతున్నాయి…"
-  const renderKey = `${file}-${pageWidth}`
-  const isFirstPageRendered = renderedPageKey === renderKey
-
-  function renderProgressBar(isRendering: boolean) {
-    const label = isRendering ? renderingLabel : progressLabel
-
-    return (
-      <div role="status" aria-label={label} className="mx-auto max-w-md py-8">
-        <div className="mb-2 flex items-center justify-between text-xs font-semibold text-stone-700">
-          <span>{label}</span>
-          {!isRendering && <span>{loadProgress}%</span>}
-        </div>
-        <div
-          role="progressbar"
-          aria-label={label}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          {...(!isRendering ? { "aria-valuenow": loadProgress } : {})}
-          className="h-2.5 overflow-hidden rounded-full bg-stone-200"
-        >
-          <div
-            className={`h-full rounded-full bg-brand-crimson ${
-              isRendering
-                ? "w-2/5 animate-pulse"
-                : "transition-[width] duration-200"
-            }`}
-            style={isRendering ? undefined : { width: `${loadProgress}%` }}
-          />
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div
       ref={containerRef}
@@ -135,18 +90,6 @@ export default function PdfViewer({
       aria-label={title}
       className="w-full"
     >
-      {!hasError && !isFirstPageRendered && (pageCount === 0 || pageWidth === 0) && (
-        <div
-          className="mx-auto flex items-center justify-center"
-          style={{
-            width: pageWidth > 0 ? pageWidth : "100%",
-            height: pageWidth > 0 ? pageHeight : undefined,
-            minHeight: pageWidth > 0 ? undefined : 96,
-          }}
-        >
-          {renderProgressBar(false)}
-        </div>
-      )}
       {hasError ? (
         <p role="alert" className="py-6 text-center text-sm text-red-700">
           {isEnglish ? "The PDF could not be displayed." : "PDFను చూపించలేకపోయాము."}
@@ -158,11 +101,7 @@ export default function PdfViewer({
         <Document
           key={file}
           file={file}
-          onLoadProgress={handleLoadProgress}
-          onLoadSuccess={({ numPages }) => {
-            setLoadProgress(95)
-            setPageCount(numPages)
-          }}
+          onLoadSuccess={({ numPages }) => setPageCount(numPages)}
           onLoadError={handleLoadError}
           onSourceError={handleLoadError}
           loading={null}
@@ -179,7 +118,18 @@ export default function PdfViewer({
                 >
                   {!isFirstPageRendered && (
                     <div className="absolute inset-0 z-30 flex items-center justify-center bg-white/95 px-6">
-                      {renderProgressBar(pageCount > 0)}
+                      <div role="status" aria-label={renderingLabel} className="w-full max-w-md">
+                        <div className="mb-2 text-xs font-semibold text-stone-700">
+                          {renderingLabel}
+                        </div>
+                        <div
+                          role="progressbar"
+                          aria-label={renderingLabel}
+                          className="h-2.5 overflow-hidden rounded-full bg-stone-200"
+                        >
+                          <div className="h-full w-2/5 animate-pulse rounded-full bg-brand-crimson" />
+                        </div>
+                      </div>
                     </div>
                   )}
                   <HTMLFlipBook
@@ -216,10 +166,7 @@ export default function PdfViewer({
                         pageNumber={index + 1}
                         width={pageWidth}
                         onLoadSuccess={index === 0 ? handlePageLoad : undefined}
-                        onRenderSuccess={index === 0 ? () => {
-                          setLoadProgress(100)
-                          setRenderedPageKey(renderKey)
-                        } : undefined}
+                        onRenderSuccess={index === 0 ? () => setRenderedPageKey(renderKey) : undefined}
                       />
                     ))}
                   </HTMLFlipBook>
