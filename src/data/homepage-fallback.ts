@@ -4,6 +4,7 @@ export type ContactEmailDetail = {
   id: number
   description: string
   email: string
+  mobile: string
   active: boolean
 }
 
@@ -42,18 +43,21 @@ export const fallbackContactDetails: ContactEmailDetail[] = [
     id: 1,
     description: 'మాతో ప్రకటన చేయండి',
     email: siteDetails.contactEmail,
+    mobile: siteDetails.contactPhone,
     active: true,
   },
   {
     id: 2,
     description: 'మాతో చేరండి',
     email: siteDetails.contactEmail,
+    mobile: siteDetails.contactPhone,
     active: true,
   },
   {
     id: 3,
     description: 'ఇతర విచారణలు',
     email: siteDetails.contactEmail,
+    mobile: siteDetails.contactPhone,
     active: true,
   },
 ]

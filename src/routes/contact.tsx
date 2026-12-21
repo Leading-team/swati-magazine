@@ -12,6 +12,7 @@ type ContactEmailDetail = {
   id: number
   description: string
   email: string
+  mobile?: string
   active: boolean
 }
 

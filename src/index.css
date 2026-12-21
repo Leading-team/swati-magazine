@@ -1,5 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
+
+.flip-book .react-pdf__Page canvas {
+  position: static;
+  width: auto;
+  height: auto;
+}
 @config "../tailwind.config.js";
 
 body {

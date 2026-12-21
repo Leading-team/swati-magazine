@@ -17,6 +17,7 @@ type SubscriptionPlan = {
   PlanName: string
   Price: string | number
   Courier_Price?: string | number | null
+  International_Price?: string | number | null
 }
 
 type SubscriptionOffer = {
@@ -364,18 +365,23 @@ function SubscriptionPage() {
       country &&
       selectedOffer.countryId !== String(country.country_id),
   )
-  const courierPrice = Number(selectedOffer?.plan.Courier_Price)
-  const hasCourier = !isIndia || deliveryMethod === 'fastCourier'
-  const courierCharge =
-    hasCourier && Number.isFinite(courierPrice) && courierPrice > 0
-      ? courierPrice
-      : 0
-  const checkoutAmount = selectedOffer
-    ? Number(selectedOffer.plan.Price) + courierCharge
+  const selectedDeliveryPrice = selectedOffer
+    ? Number(
+        !isIndia
+          ? selectedOffer.plan.International_Price
+          : deliveryMethod === 'fastCourier'
+            ? selectedOffer.plan.Courier_Price
+            : selectedOffer.plan.Price,
+      )
     : 0
+  const hasValidDeliveryPrice =
+    Number.isFinite(selectedDeliveryPrice) && selectedDeliveryPrice > 0
+  const checkoutAmount = hasValidDeliveryPrice ? selectedDeliveryPrice : 0
   const formattedCheckoutAmount = isCheckoutPricePending
     ? '…'
-    : formatPrice(checkoutAmount, country)
+    : hasValidDeliveryPrice
+      ? formatPrice(checkoutAmount, country)
+      : '—'
   useEffect(() => {
     if (!selectedOffer || !country || !isCheckoutPricePending || offersQuery.isFetching) return
     if (offersQuery.isError) {
@@ -487,14 +493,9 @@ function SubscriptionPage() {
       return
     }
 
-    const subscriptionPrice = Number(plan.Price)
-    const planCourierPrice = Number(plan.Courier_Price)
-    const hasCourier =
-      (!isIndia || deliveryMethod === 'fastCourier') &&
-      Number.isFinite(planCourierPrice) &&
-      planCourierPrice > 0
-    const amount = subscriptionPrice + (hasCourier ? planCourierPrice : 0)
-    if (!Number.isFinite(subscriptionPrice) || subscriptionPrice <= 0 || !Number.isFinite(amount)) {
+    const amount = selectedDeliveryPrice
+    const hasCourier = isIndia && deliveryMethod === 'fastCourier'
+    if (!Number.isFinite(amount) || amount <= 0) {
       setCheckoutError(copy.pricingUnavailable)
       return
     }
@@ -771,11 +772,12 @@ function SubscriptionPage() {
               <h3 id="order-summary-title" className="font-telugu text-lg font-bold text-stone-900">
                 {copy.orderSummary}
               </h3>
-              {Number(selectedOffer.plan.Courier_Price) > 0 && (
+              {(!isIndia && Number(selectedOffer.plan.International_Price) > 0) ||
+              (isIndia && deliveryMethod === 'fastCourier' && Number(selectedOffer.plan.Courier_Price) > 0) ? (
                 <p className="mt-3 rounded-full bg-stone-100 px-3 py-1 text-center text-xs text-stone-600">
                   {copy.deliveryTo} {getCountryName(country.countrycode)}
                 </p>
-              )}
+              ) : null}
               <div className="py-4">
                 <h4 className="font-telugu text-xs font-semibold text-stone-500">
                   {copy.subscriptionPlan}

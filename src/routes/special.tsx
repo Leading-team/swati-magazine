@@ -88,25 +88,26 @@ function SpecialPage() {
   const [selectedArticle, setSelectedArticle] = useState<SpecialArticle | null>(null)
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+    <main className={`mx-auto ${selectedArticle ? "max-w-7xl" : "max-w-5xl"} px-4 ${selectedArticle ? "py-2 sm:px-6 sm:py-3" : "py-8 sm:px-6 sm:py-12"}`}>
       {selectedArticle ? (
         <section aria-label={isEnglish ? "Article PDF" : "కథనం PDF"}>
           <button
             type="button"
             onClick={() => setSelectedArticle(null)}
-            className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold text-brand-crimson transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson ${isEnglish ? "font-serif" : "font-telugu"}`}
+            className={`mb-6 inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold text-brand-crimson transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson ${isEnglish ? "font-serif" : "font-telugu"}`}
           >
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             {isEnglish ? "Back to special articles" : "ప్రత్యేక కథనాలకు తిరిగి వెళ్లండి"}
           </button>
           <Suspense
             fallback={
-              <p role="status" className="mt-1 min-h-[75vh] rounded-lg border border-stone-200 bg-[#fffdf8] py-6 text-center text-sm text-stone-600">
+              <p role="status" className="rounded-lg border border-stone-200 bg-[#fffdf8] py-6 text-center text-sm text-stone-600">
                 {isEnglish ? "Loading PDF…" : "PDF లోడ్ అవుతోంది…"}
               </p>
             }
           >
             <PdfViewer
+              key={selectedArticle.pdf}
               file={selectedArticle.pdf}
               title={isEnglish ? selectedArticle.titleEn : selectedArticle.titleTe}
               isEnglish={isEnglish}

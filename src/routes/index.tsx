@@ -7,6 +7,7 @@ import {
   Mail,
   Megaphone,
   PencilLine,
+  Phone,
   Truck,
 } from 'lucide-react'
 import cover1 from '../assets/cover1.jpg'
@@ -472,9 +473,23 @@ function IndexComponent() {
                   <h3 className="mt-2 font-telugu text-xs font-bold text-stone-800">
                     {description}
                   </h3>
-                  <span className="mt-1 break-all text-[10px] font-bold leading-4 text-brand-crimson">
-                    {contact.email}
-                  </span>
+                  <div className="mt-1 flex flex-col items-center justify-center text-[10px] font-bold leading-4 text-brand-crimson">
+                    <a
+                      href={`mailto:${contact.email}`}
+                      className="break-all hover:underline"
+                    >
+                      {contact.email}
+                    </a>
+                    {contact.mobile && (
+                      <a
+                        href={`tel:${contact.mobile}`}
+                        className="inline-flex items-center gap-1 hover:underline"
+                      >
+                        <Phone aria-hidden="true" className="h-3 w-3" />
+                        {contact.mobile}
+                      </a>
+                    )}
+                  </div>
                 </div>
               )
             })}
