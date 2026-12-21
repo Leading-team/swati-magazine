@@ -1015,15 +1015,17 @@ function SubscriptionPage() {
                         )}
                       </div>
 
-                      <div className="mt-auto pt-3">
-                        <p className="font-serif text-2xl font-bold leading-tight text-stone-900 sm:text-3xl">
-                          {isDisplayedPriceRefreshing
-                            ? '…'
-                            : hasDisplayedPrice
-                              ? formatPrice(displayedPrice, panelCountry)
-                              : '—'}
-                        </p>
-                      </div>
+                      {(offerIndex !== 2 || isIndia) && (
+                        <div className="mt-auto pt-3">
+                          <p className="font-serif text-2xl font-bold leading-tight text-stone-900 sm:text-3xl">
+                            {isDisplayedPriceRefreshing
+                              ? '…'
+                              : hasDisplayedPrice
+                                ? formatPrice(displayedPrice, panelCountry)
+                                : '—'}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -1038,7 +1040,13 @@ function SubscriptionPage() {
 
                   <button
                     type="button"
-                    disabled={!selectedPlan || !country || !checkoutPlan || offersQuery.isPlaceholderData}
+                    disabled={
+                      !selectedPlan ||
+                      !country ||
+                      !checkoutPlan ||
+                      offersQuery.isPlaceholderData ||
+                      (offerIndex === 2 && !isIndia)
+                    }
                     onClick={() => {
                       if (checkoutPlan) chooseOffer(offer, checkoutPlan, offerIndex)
                     }}
