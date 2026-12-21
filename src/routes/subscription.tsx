@@ -26,6 +26,11 @@ type SubscriptionOffer = {
   Plans?: SubscriptionPlan[]
 }
 
+type ThirdPanelSnapshot = {
+  offer: SubscriptionOffer
+  country: SubscriptionCountry
+}
+
 type SubscriptionCountry = {
   active: boolean
   country_id: string | number
@@ -262,6 +267,9 @@ function SubscriptionPage() {
   const navigate = useNavigate({ from: Route.fullPath })
   const [countryId, setCountryId] = useState('')
   const [selectedTerms, setSelectedTerms] = useState<Record<number, string>>({})
+  const [thirdPanelSnapshots, setThirdPanelSnapshots] = useState<
+    Record<string, ThirdPanelSnapshot>
+  >({})
   const [selectedLanguageCode, setSelectedLanguageCode] = useState('en')
   const [selectedOffer, setSelectedOffer] = useState<SelectedOffer | null>(null)
   const [deliveryMethod, setDeliveryMethod] = useState<'post' | 'fastCourier'>('post')
@@ -354,6 +362,7 @@ function SubscriptionPage() {
       })
     },
     enabled: country?.country_id != null && headerLanguage?.language_id != null,
+    placeholderData: (previousOffers) => previousOffers,
     retry: false,
     staleTime: 5 * 60 * 1000,
   })
@@ -382,6 +391,32 @@ function SubscriptionPage() {
     : hasValidDeliveryPrice
       ? formatPrice(checkoutAmount, country)
       : '—'
+  useEffect(() => {
+    const languageId = headerLanguage?.language_id
+    const thirdPanelOffer = offers[2]
+    if (
+      languageId == null ||
+      !country ||
+      !thirdPanelOffer ||
+      offersQuery.isFetching ||
+      offersQuery.isError
+    ) {
+      return
+    }
+
+    const key = String(languageId)
+    setThirdPanelSnapshots((current) =>
+      current[key]
+        ? current
+        : { ...current, [key]: { offer: thirdPanelOffer, country } },
+    )
+  }, [
+    country,
+    headerLanguage?.language_id,
+    offers,
+    offersQuery.isError,
+    offersQuery.isFetching,
+  ])
   useEffect(() => {
     if (!selectedOffer || !country || !isCheckoutPricePending || offersQuery.isFetching) return
     if (offersQuery.isError) {
@@ -870,13 +905,32 @@ function SubscriptionPage() {
         <section aria-label={copy.plansLabel}>
           <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
             {offers.map((offer, offerIndex) => {
-              const plans = Array.isArray(offer.Plans) ? offer.Plans : []
+              const thirdPanelSnapshot =
+                offerIndex === 2 && headerLanguage
+                  ? thirdPanelSnapshots[String(headerLanguage.language_id)]
+                  : undefined
+              const panelOffer = thirdPanelSnapshot?.offer || offer
+              const panelCountry = thirdPanelSnapshot?.country || country
+              const plans = Array.isArray(panelOffer.Plans) ? panelOffer.Plans : []
               const selectedPlan =
                 plans.find((item) => item.PlanName === selectedTerms[offerIndex]) || plans[0]
+              const checkoutPlan =
+                offerIndex === 2
+                  ? offer.Plans?.find((item) => item.PlanName === selectedPlan?.PlanName)
+                  : selectedPlan
+              const displayedPrice = Number(
+                offerIndex === 2 || isIndia
+                  ? selectedPlan?.Price
+                  : selectedPlan?.International_Price,
+              )
+              const hasDisplayedPrice =
+                Number.isFinite(displayedPrice) && displayedPrice > 0
+              const isDisplayedPriceRefreshing =
+                offerIndex !== 2 && offersQuery.isPlaceholderData
               const popular = offerIndex === 1
               return (
                 <article
-                  key={`${offer.Title}-${offerIndex}`}
+                  key={`${panelOffer.Title}-${offerIndex}`}
                   className={`relative flex flex-col rounded-2xl bg-white p-4 transition duration-200 hover:-translate-y-1 hover:shadow-xl sm:p-5 ${
                     popular
                       ? 'border-2 border-brand-crimson shadow-lg shadow-red-900/10'
@@ -893,22 +947,22 @@ function SubscriptionPage() {
                   }`}>
                     <div className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-lg bg-white shadow-sm sm:min-h-[260px]">
                       <img
-                        src={offer.Image || noImage}
-                        alt={offer.Title}
+                        src={panelOffer.Image || noImage}
+                        alt={panelOffer.Title}
                         onError={handleOfferImageError}
                         className="h-full max-h-[260px] w-full object-contain"
                       />
                     </div>
                     <div className="flex min-w-0 flex-col">
                       <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-brand-crimson sm:text-[10px]">
-                        {offer.Title.toLowerCase().includes('weekly')
+                        {panelOffer.Title.toLowerCase().includes('weekly')
                           ? copy.weekly
-                          : offer.Title.toLowerCase().includes('monthly')
+                          : panelOffer.Title.toLowerCase().includes('monthly')
                             ? copy.monthly
                             : copy.allAccess}
                       </p>
                       <h3 className="mt-1 break-words font-telugu text-base font-bold leading-snug text-stone-900 sm:text-lg">
-                        {offer.Title}
+                        {panelOffer.Title}
                       </h3>
 
                       <div className="mt-3 grid gap-2">
@@ -963,7 +1017,11 @@ function SubscriptionPage() {
 
                       <div className="mt-auto pt-3">
                         <p className="font-serif text-2xl font-bold leading-tight text-stone-900 sm:text-3xl">
-                          {selectedPlan ? formatPrice(Number(selectedPlan.Price), country) : '—'}
+                          {isDisplayedPriceRefreshing
+                            ? '…'
+                            : hasDisplayedPrice
+                              ? formatPrice(displayedPrice, panelCountry)
+                              : '—'}
                         </p>
                       </div>
                     </div>
@@ -980,8 +1038,10 @@ function SubscriptionPage() {
 
                   <button
                     type="button"
-                    disabled={!selectedPlan || !country}
-                    onClick={() => chooseOffer(offer, selectedPlan, offerIndex)}
+                    disabled={!selectedPlan || !country || !checkoutPlan || offersQuery.isPlaceholderData}
+                    onClick={() => {
+                      if (checkoutPlan) chooseOffer(offer, checkoutPlan, offerIndex)
+                    }}
                     className={`mt-6 inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 font-telugu text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${
                       popular
                         ? 'bg-brand-crimson text-white hover:bg-brand-darkRed'
