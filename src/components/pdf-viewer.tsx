@@ -50,10 +50,7 @@ export default function PdfViewer({
     ? Math.max(
         1,
         Math.floor(
-          Math.min(
-            600,
-            (containerWidth - (isMobile ? 16 : 112)) / (isMobile ? 1 : 2),
-          ),
+          Math.min(600, containerWidth - (isMobile ? 16 : 112)),
         ),
       )
     : 0
@@ -102,7 +99,7 @@ export default function PdfViewer({
                 <div
                   className="relative isolate shrink-0 overflow-hidden"
                   style={{
-                    width: pageWidth * (isMobile ? 1 : 2),
+                    width: pageWidth,
                     height: pageHeight,
                   }}
                 >
@@ -114,7 +111,7 @@ export default function PdfViewer({
                     width={pageWidth}
                     height={pageHeight}
                     size="stretch"
-                    minWidth={240}
+                    minWidth={pageWidth}
                     maxWidth={600}
                     minHeight={Math.min(320, pageHeight)}
                     maxHeight={Math.max(792, pageHeight)}
