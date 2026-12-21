@@ -23,26 +23,41 @@ export default function PdfViewer({
   const containerRef = useRef<HTMLDivElement>(null)
   const bookRef = useRef<{ pageFlip: () => { flipNext: () => void; flipPrev: () => void } } | null>(null)
   const [containerWidth, setContainerWidth] = useState(0)
+  const [availableHeight, setAvailableHeight] = useState(0)
   const [pageCount, setPageCount] = useState(0)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageAspectRatio, setPageAspectRatio] = useState(1.414)
   const [hasError, setHasError] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
+  const [loadProgress, setLoadProgress] = useState(0)
+  const [renderedPageKey, setRenderedPageKey] = useState("")
+
+  useEffect(() => {
+    setLoadProgress(0)
+  }, [file])
 
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
 
-    const updateWidth = () => setContainerWidth(container.clientWidth)
-    updateWidth()
+    const updateDimensions = () => {
+      setContainerWidth(container.clientWidth)
+      setAvailableHeight(
+        Math.max(0, window.innerHeight - container.getBoundingClientRect().top - 16),
+      )
+    }
+    updateDimensions()
+    window.addEventListener("resize", updateDimensions)
     if (typeof ResizeObserver === "undefined") {
-      window.addEventListener("resize", updateWidth)
-      return () => window.removeEventListener("resize", updateWidth)
+      return () => window.removeEventListener("resize", updateDimensions)
     }
 
-    const observer = new ResizeObserver(updateWidth)
+    const observer = new ResizeObserver(updateDimensions)
     observer.observe(container)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("resize", updateDimensions)
+    }
   }, [])
 
   const isMobile = containerWidth > 0 && containerWidth < 640
@@ -50,7 +65,11 @@ export default function PdfViewer({
     ? Math.max(
         1,
         Math.floor(
-          Math.min(600, containerWidth - (isMobile ? 16 : 112)),
+          Math.min(
+            600,
+            containerWidth - (isMobile ? 16 : 112),
+            availableHeight > 0 ? availableHeight / pageAspectRatio : 600,
+          ),
         ),
       )
     : 0
@@ -66,6 +85,49 @@ export default function PdfViewer({
     setPageAspectRatio(viewport.height / viewport.width)
   }
 
+  function handleLoadProgress({ loaded, total }: { loaded: number; total: number }) {
+    if (total <= 0) {
+      setLoadProgress(0)
+      return
+    }
+    setLoadProgress(Math.min(95, Math.round((loaded / total) * 95)))
+  }
+
+  const progressLabel = isEnglish ? "Loading PDF" : "PDF లోడ్ అవుతోంది"
+  const renderingLabel = isEnglish ? "Rendering pages…" : "పేజీలు సిద్ధమవుతున్నాయి…"
+  const renderKey = `${file}-${pageWidth}`
+  const isFirstPageRendered = renderedPageKey === renderKey
+
+  function renderProgressBar(isRendering: boolean) {
+    const label = isRendering ? renderingLabel : progressLabel
+
+    return (
+      <div role="status" aria-label={label} className="mx-auto max-w-md py-8">
+        <div className="mb-2 flex items-center justify-between text-xs font-semibold text-stone-700">
+          <span>{label}</span>
+          {!isRendering && <span>{loadProgress}%</span>}
+        </div>
+        <div
+          role="progressbar"
+          aria-label={label}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          {...(!isRendering ? { "aria-valuenow": loadProgress } : {})}
+          className="h-2.5 overflow-hidden rounded-full bg-stone-200"
+        >
+          <div
+            className={`h-full rounded-full bg-brand-crimson ${
+              isRendering
+                ? "w-2/5 animate-pulse"
+                : "transition-[width] duration-200"
+            }`}
+            style={isRendering ? undefined : { width: `${loadProgress}%` }}
+          />
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div
       ref={containerRef}
@@ -73,6 +135,18 @@ export default function PdfViewer({
       aria-label={title}
       className="w-full"
     >
+      {!hasError && !isFirstPageRendered && (pageCount === 0 || pageWidth === 0) && (
+        <div
+          className="mx-auto flex items-center justify-center"
+          style={{
+            width: pageWidth > 0 ? pageWidth : "100%",
+            height: pageWidth > 0 ? pageHeight : undefined,
+            minHeight: pageWidth > 0 ? undefined : 96,
+          }}
+        >
+          {renderProgressBar(false)}
+        </div>
+      )}
       {hasError ? (
         <p role="alert" className="py-6 text-center text-sm text-red-700">
           {isEnglish ? "The PDF could not be displayed." : "PDFను చూపించలేకపోయాము."}
@@ -84,14 +158,14 @@ export default function PdfViewer({
         <Document
           key={file}
           file={file}
-          onLoadSuccess={({ numPages }) => setPageCount(numPages)}
+          onLoadProgress={handleLoadProgress}
+          onLoadSuccess={({ numPages }) => {
+            setLoadProgress(95)
+            setPageCount(numPages)
+          }}
           onLoadError={handleLoadError}
           onSourceError={handleLoadError}
-          loading={
-            <p role="status" className="flex items-center justify-center py-6 text-sm text-stone-600">
-              {isEnglish ? "Loading PDF…" : "PDF లోడ్ అవుతోంది…"}
-            </p>
-          }
+          loading={null}
         >
           {pageCount > 0 && pageWidth > 0 ? (
             <>
@@ -103,6 +177,11 @@ export default function PdfViewer({
                     height: pageHeight,
                   }}
                 >
+                  {!isFirstPageRendered && (
+                    <div className="absolute inset-0 z-30 flex items-center justify-center bg-white/95 px-6">
+                      {renderProgressBar(pageCount > 0)}
+                    </div>
+                  )}
                   <HTMLFlipBook
                     key={`${file}-${pageWidth}`}
                     ref={bookRef}
@@ -137,6 +216,10 @@ export default function PdfViewer({
                         pageNumber={index + 1}
                         width={pageWidth}
                         onLoadSuccess={index === 0 ? handlePageLoad : undefined}
+                        onRenderSuccess={index === 0 ? () => {
+                          setLoadProgress(100)
+                          setRenderedPageKey(renderKey)
+                        } : undefined}
                       />
                     ))}
                   </HTMLFlipBook>
@@ -164,11 +247,7 @@ export default function PdfViewer({
                 </div>
               </div>
             </>
-          ) : (
-            <p role="status" className="flex items-center justify-center py-6 text-sm text-stone-600">
-              {isEnglish ? "Preparing pages…" : "పేజీలు సిద్ధమవుతున్నాయి…"}
-            </p>
-          )}
+          ) : null}
         </Document>
       )}
       <span className="sr-only">{title}</span>
@@ -180,24 +259,28 @@ type PdfPageProps = {
   pageNumber: number
   width: number
   onLoadSuccess?: (page: PDFPageProxy) => void
+  onRenderSuccess?: () => void
 }
 
 const PdfPage = forwardRef<HTMLDivElement, PdfPageProps>(function PdfPage(
-  { pageNumber, width, onLoadSuccess },
+  { pageNumber, width, onLoadSuccess, onRenderSuccess },
   ref,
 ) {
   return (
     <div
       ref={ref}
-      className="flex h-full items-center justify-center overflow-hidden bg-white"
+      className="h-full w-full overflow-hidden bg-white"
     >
-      <Page
-        pageNumber={pageNumber}
-        width={width}
-        onLoadSuccess={onLoadSuccess}
-        canvasBackground="#ffffff"
-        className="overflow-hidden"
-      />
+      <div className="flex h-full w-full items-center justify-center">
+        <Page
+          pageNumber={pageNumber}
+          width={width}
+          onLoadSuccess={onLoadSuccess}
+          onRenderSuccess={onRenderSuccess}
+          canvasBackground="#ffffff"
+          className="overflow-hidden"
+        />
+      </div>
     </div>
   )
 })

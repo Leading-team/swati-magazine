@@ -132,15 +132,32 @@ function OrderHistoryPage() {
       : String(price)
   }
 
-  function canCancelSubscription(startDate: string) {
+  function canCancelSubscription(startDate: string, subscriptionStatus: string) {
     const startTime = new Date(startDate).getTime()
-    const elapsedTime = Date.now() - startTime
-    const cancellationWindow = 2 * 24 * 60 * 60 * 1000
-    return Number.isFinite(startTime) && elapsedTime >= 0 && elapsedTime <= cancellationWindow
+    if (
+      !Number.isFinite(startTime) ||
+      subscriptionStatus.trim().toLowerCase() !== 'active'
+    ) {
+      return false
+    }
+
+    const cancellationDeadline = new Date(startTime)
+    cancellationDeadline.setDate(cancellationDeadline.getDate() + 1)
+    cancellationDeadline.setHours(23, 59, 59, 999)
+
+    const now = Date.now()
+    return now >= startTime && now <= cancellationDeadline.getTime()
   }
 
-  function handleCancel(subscriptionId: string, startDate: string) {
-    if (!canCancelSubscription(startDate) || !window.confirm(copy.cancelConfirm)) return
+  function handleCancel(
+    subscriptionId: string,
+    startDate: string,
+    subscriptionStatus: string,
+  ) {
+    if (
+      !canCancelSubscription(startDate, subscriptionStatus) ||
+      !window.confirm(copy.cancelConfirm)
+    ) return
     setCancelMessage('')
     cancelMutation.mutate(subscriptionId)
   }
@@ -239,8 +256,8 @@ function OrderHistoryPage() {
                     <button
                       type="button"
                       aria-label={`${copy.cancel} ${plan.orderNo}`}
-                      disabled={!canCancelSubscription(plan.startDate) || cancelMutation.isPending}
-                      onClick={() => handleCancel(plan.orderNo, plan.startDate)}
+                      disabled={!canCancelSubscription(plan.startDate, plan.subscriptionStatus) || cancelMutation.isPending}
+                      onClick={() => handleCancel(plan.orderNo, plan.startDate, plan.subscriptionStatus)}
                       className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <X aria-hidden="true" className="h-3.5 w-3.5" />

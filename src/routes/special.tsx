@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import sp1Image from "../assets/SP11.webp";
 import sp2Image from "../assets/SP1.webp";
 import sp8Image from "../assets/SP8.webp";
@@ -87,6 +87,35 @@ function SpecialPage() {
   const isEnglish = language === "en"
   const [selectedArticle, setSelectedArticle] = useState<SpecialArticle | null>(null)
 
+  useEffect(() => {
+    if (!selectedArticle) return
+
+    const existingLink = document.querySelector<HTMLLinkElement>(
+      `link[data-pdf-preload="${CSS.escape(selectedArticle.pdf)}"]`,
+    )
+    if (existingLink) return
+
+    const link = document.createElement("link")
+    link.rel = "preload"
+    link.as = "fetch"
+    link.href = selectedArticle.pdf
+    link.crossOrigin = "anonymous"
+    link.dataset.pdfPreload = selectedArticle.pdf
+    document.head.appendChild(link)
+  }, [selectedArticle])
+
+  function prefetchPdf(pdfUrl: string) {
+    if (document.querySelector(`link[data-pdf-preload="${CSS.escape(pdfUrl)}"]`)) return
+
+    const link = document.createElement("link")
+    link.rel = "prefetch"
+    link.as = "fetch"
+    link.href = pdfUrl
+    link.crossOrigin = "anonymous"
+    link.dataset.pdfPreload = pdfUrl
+    document.head.appendChild(link)
+  }
+
   return (
     <main className={`mx-auto ${selectedArticle ? "max-w-7xl" : "max-w-5xl"} px-4 ${selectedArticle ? "py-2 sm:px-6 sm:py-3" : "py-8 sm:px-6 sm:py-12"}`}>
       {selectedArticle ? (
@@ -101,9 +130,14 @@ function SpecialPage() {
           </button>
           <Suspense
             fallback={
-              <p role="status" className="rounded-lg border border-stone-200 bg-[#fffdf8] py-6 text-center text-sm text-stone-600">
-                {isEnglish ? "Loading PDF…" : "PDF లోడ్ అవుతోంది…"}
-              </p>
+              <div role="status" aria-label={isEnglish ? "Loading PDF" : "PDF లోడ్ అవుతోంది"} className="mx-auto max-w-md py-8">
+                <div className="mb-2 text-xs font-semibold text-stone-700">
+                  {isEnglish ? "Loading PDF" : "PDF లోడ్ అవుతోంది"}
+                </div>
+                <div className="h-2.5 overflow-hidden rounded-full bg-stone-200">
+                  <div className="h-full w-2/5 animate-pulse rounded-full bg-brand-crimson" />
+                </div>
+              </div>
             }
           >
             <PdfViewer
@@ -147,6 +181,8 @@ function SpecialPage() {
               <h2 className={`text-xl font-bold leading-relaxed text-stone-950 sm:text-2xl ${isEnglish ? "font-serif" : "font-telugu"}`}>
                 <a
                   href={article.pdf}
+                  onMouseEnter={() => prefetchPdf(article.pdf)}
+                  onFocus={() => prefetchPdf(article.pdf)}
                   onClick={(event) => {
                     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
                     event.preventDefault()
