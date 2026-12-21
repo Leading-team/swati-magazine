@@ -39,7 +39,7 @@ html {
   gap: clamp(12px, 2vw, 26px);
   background:
     linear-gradient(rgba(253, 250, 246, 0.24), rgba(253, 250, 246, 0.24)),
-    url("./assets/edition-bg.jpeg") center/cover;
+    url("./assets/edition-bg1.jpg") center/cover;
   align-items: center;
 }
 
