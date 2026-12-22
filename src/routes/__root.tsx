@@ -11,7 +11,10 @@ export const Route = createRootRouteWithContext()({
 function RootComponent() {
   return (
     <LanguageProvider>
-      <div className="min-h-screen flex flex-col bg-brand-warmBg">
+      <div
+        className="min-h-screen flex flex-col bg-brand-warmBg"
+        onContextMenu={(event) => event.preventDefault()}
+      >
         <SiteHeader />
 
         <main className="mx-auto w-full max-w-7xl flex-grow">
