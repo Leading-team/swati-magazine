@@ -71,7 +71,7 @@ export default function PdfViewer({
   const isFirstPageRendered = renderedPageKey === renderKey
   const progress = isFirstPageRendered ? 100 : Math.min(95, loadingProgress)
   const renderingLabel = isEnglish ? "Preparing first page…" : "మొదటి పేజీ సిద్ధమవుతోంది…"
-  const stageHeight = isMobile ? "clamp(420px, 80vh, 800px)" : "clamp(500px, 86vh, 1000px)"
+  const stageStyle = isMobile ? undefined : { minHeight: "clamp(500px, 86vh, 1000px)" }
 
   function handleLoadError(error: Error) {
     setErrorMessage(error.message)
@@ -115,7 +115,7 @@ export default function PdfViewer({
           loading={
             <div
               className="flex w-full items-center justify-center overflow-hidden p-3"
-              style={{ minHeight: stageHeight }}
+              style={stageStyle}
             >
               <div
                 role="status"
@@ -157,11 +157,11 @@ export default function PdfViewer({
             <>
               <div
                 className="w-full"
-                style={{ minHeight: stageHeight }}
+                style={stageStyle}
               >
                 <div
                   className="flex min-w-full w-max items-center justify-center p-3"
-                  style={{ minHeight: stageHeight }}
+                  style={stageStyle}
                 >
                   <div
                     className="relative isolate shrink-0 overflow-hidden rounded-md bg-white shadow-lg ring-1 ring-stone-300"
