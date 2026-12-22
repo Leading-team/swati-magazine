@@ -119,7 +119,7 @@ function SpecialPage() {
   return (
     <main className={`mx-auto ${selectedArticle ? "max-w-7xl" : "max-w-5xl"} px-4 ${selectedArticle ? "py-2 sm:px-6 sm:py-3" : "py-8 sm:px-6 sm:py-12"}`}>
       {selectedArticle ? (
-        <section aria-label={isEnglish ? "Article PDF" : "కథనం PDF"}>
+        <section aria-label={isEnglish ? "Article pages" : "కథనం పేజీలు"}>
           <button
             type="button"
             onClick={() => setSelectedArticle(null)}

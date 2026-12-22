@@ -59,8 +59,8 @@ export default function PdfViewer({
         1,
         Math.floor(
           Math.min(
-            600,
-            containerWidth - (isMobile ? 16 : 112),
+            960,
+            containerWidth - (isMobile ? 24 : 48),
           ),
         ),
       )
@@ -71,6 +71,7 @@ export default function PdfViewer({
   const isFirstPageRendered = renderedPageKey === renderKey
   const progress = isFirstPageRendered ? 100 : Math.min(95, loadingProgress)
   const renderingLabel = isEnglish ? "Preparing first page…" : "మొదటి పేజీ సిద్ధమవుతోంది…"
+  const stageHeight = isMobile ? "clamp(420px, 80vh, 800px)" : "clamp(500px, 86vh, 1000px)"
 
   function handleLoadError(error: Error) {
     setErrorMessage(error.message)
@@ -111,86 +112,130 @@ export default function PdfViewer({
           }}
           onLoadError={handleLoadError}
           onSourceError={handleLoadError}
-          loading={null}
+          loading={
+            <div
+              className="flex w-full items-center justify-center overflow-hidden p-3"
+              style={{ minHeight: stageHeight }}
+            >
+              <div
+                role="status"
+                aria-label={renderingLabel}
+                className="relative flex shrink-0 flex-col overflow-hidden rounded-md border border-stone-200 bg-white p-6 shadow-lg sm:p-8"
+                style={{ width: Math.min(pageWidth || 360, 960), height: Math.min(pageHeight || 509, 1000) }}
+              >
+                <div className="mb-6 h-1 w-12 rounded-full bg-brand-crimson/70" />
+                <div className="mb-3 h-3 w-3/4 rounded-sm bg-stone-200 animate-pulse" />
+                <div className="mb-2 h-2 w-full rounded-sm bg-stone-100" />
+                <div className="mb-5 h-2 w-5/6 rounded-sm bg-stone-100" />
+                <div className="mb-5 flex-1 rounded-sm bg-stone-100 animate-pulse" />
+                <div className="mb-2 h-2 w-full rounded-sm bg-stone-100" />
+                <div className="h-2 w-2/3 rounded-sm bg-stone-100" />
+                <div className="absolute inset-x-0 bottom-0 bg-white/95 px-6 pb-5 pt-4 sm:px-8">
+                  <div className="mb-2 flex items-center justify-between gap-3 text-xs font-semibold text-stone-700">
+                    <span>{renderingLabel}</span>
+                    <span className="tabular-nums">{Math.min(95, loadingProgress)}%</span>
+                  </div>
+                  <div
+                    role="progressbar"
+                    aria-label={renderingLabel}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.min(95, loadingProgress)}
+                    className="h-2 overflow-hidden rounded-full bg-stone-200"
+                  >
+                    <div
+                      className="h-full rounded-full bg-brand-crimson transition-[width] duration-300"
+                      style={{ width: `${Math.min(95, loadingProgress)}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
         >
           {pageCount > 0 && pageWidth > 0 ? (
             <>
               <div
-                className="w-full rounded-lg border border-stone-200 bg-stone-100"
-                style={{ minHeight: isMobile ? "clamp(420px, 80vh, 800px)" : "clamp(500px, 86vh, 1000px)" }}
+                className="w-full"
+                style={{ minHeight: stageHeight }}
               >
                 <div
                   className="flex min-w-full w-max items-center justify-center p-3"
-                  style={{ minHeight: isMobile ? "clamp(420px, 80vh, 800px)" : "clamp(500px, 86vh, 1000px)" }}
+                  style={{ minHeight: stageHeight }}
                 >
                   <div
-                    className="relative isolate shrink-0 overflow-hidden shadow-md"
+                    className="relative isolate shrink-0 overflow-hidden rounded-md bg-white shadow-lg ring-1 ring-stone-300"
                     style={{
                       width: pageWidth,
                       height: pageHeight,
                     }}
                   >
-                    {!isFirstPageRendered && (
-                      <div className="absolute inset-0 z-30 flex items-center justify-center bg-white/95 px-6">
-                        <div role="status" aria-label={renderingLabel} className="w-full max-w-md">
-                          <div className="mb-2 flex items-center justify-between gap-3 text-xs font-semibold text-stone-700">
-                            <span>{renderingLabel}</span>
-                            <span className="tabular-nums">{progress}%</span>
-                          </div>
-                          <div
-                            role="progressbar"
-                            aria-label={renderingLabel}
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            aria-valuenow={progress}
-                            className="h-2.5 overflow-hidden rounded-full bg-stone-200"
-                          >
+                    <div
+                      className="relative overflow-hidden bg-white"
+                      style={{ width: pageWidth, height: pageHeight }}
+                    >
+                      {!isFirstPageRendered && (
+                        <div className="absolute inset-0 z-30 flex items-center justify-center bg-white/95 px-6">
+                          <div role="status" aria-label={renderingLabel} className="w-full max-w-md">
+                            <div className="mb-2 flex items-center justify-between gap-3 text-xs font-semibold text-stone-700">
+                              <span>{renderingLabel}</span>
+                              <span className="tabular-nums">{progress}%</span>
+                            </div>
                             <div
-                              className="h-full rounded-full bg-brand-crimson transition-[width] duration-300"
-                              style={{ width: `${progress}%` }}
-                            />
+                              role="progressbar"
+                              aria-label={renderingLabel}
+                              aria-valuemin={0}
+                              aria-valuemax={100}
+                              aria-valuenow={progress}
+                              className="h-2.5 overflow-hidden rounded-full bg-stone-200"
+                            >
+                              <div
+                                className="h-full rounded-full bg-brand-crimson transition-[width] duration-300"
+                                style={{ width: `${progress}%` }}
+                              />
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    )}
-                    <HTMLFlipBook
-                      key={`${file}-${pageWidth}-${pageHeight}`}
-                      ref={bookRef}
-                      className="flip-book"
-                      style={{}}
-                      width={pageWidth}
-                      height={pageHeight}
-                      size="stretch"
-                      minWidth={pageWidth}
-                      maxWidth={pageWidth}
-                      minHeight={pageHeight}
-                      maxHeight={pageHeight}
-                      startPage={currentPage - 1}
-                      drawShadow
-                      flippingTime={700}
-                      usePortrait
-                      startZIndex={0}
-                      autoSize
-                      maxShadowOpacity={0.45}
-                      showCover={false}
-                      mobileScrollSupport={false}
-                      swipeDistance={25}
-                      clickEventForward
-                      useMouseEvents
-                      showPageCorners={false}
-                      disableFlipByClick={false}
-                      onFlip={(event) => setCurrentPage(event.data + 1)}
-                    >
-                      {Array.from({ length: pageCount }, (_, index) => (
-                        <PdfPage
-                          key={`${file}-${index + 1}`}
-                          pageNumber={index + 1}
-                          width={pageWidth}
-                          onLoadSuccess={index === 0 ? handlePageLoad : undefined}
-                          onRenderSuccess={index === 0 ? () => setRenderedPageKey(renderKey) : undefined}
-                        />
-                      ))}
-                    </HTMLFlipBook>
+                      )}
+                      <HTMLFlipBook
+                        key={`${file}-${pageWidth}-${pageHeight}`}
+                        ref={bookRef}
+                        className="flip-book"
+                        style={{}}
+                        width={pageWidth}
+                        height={pageHeight}
+                        size="stretch"
+                        minWidth={pageWidth}
+                        maxWidth={pageWidth}
+                        minHeight={pageHeight}
+                        maxHeight={pageHeight}
+                        startPage={currentPage - 1}
+                        drawShadow
+                        flippingTime={700}
+                        usePortrait
+                        startZIndex={0}
+                        autoSize
+                        maxShadowOpacity={0.45}
+                        showCover={false}
+                        mobileScrollSupport={false}
+                        swipeDistance={25}
+                        clickEventForward
+                        useMouseEvents
+                        showPageCorners={false}
+                        disableFlipByClick={false}
+                        onFlip={(event) => setCurrentPage(event.data + 1)}
+                      >
+                        {Array.from({ length: pageCount }, (_, index) => (
+                          <PdfPage
+                            key={`${file}-${index + 1}`}
+                            pageNumber={index + 1}
+                            width={pageWidth}
+                            onLoadSuccess={index === 0 ? handlePageLoad : undefined}
+                            onRenderSuccess={index === 0 ? () => setRenderedPageKey(renderKey) : undefined}
+                          />
+                        ))}
+                      </HTMLFlipBook>
+                    </div>
                   </div>
                 </div>
               </div>
