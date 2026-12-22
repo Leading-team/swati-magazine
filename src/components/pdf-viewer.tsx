@@ -27,6 +27,7 @@ export default function PdfViewer({
   const [currentPage, setCurrentPage] = useState(1)
   const [pageAspectRatio, setPageAspectRatio] = useState(1.414)
   const [zoom, setZoom] = useState(1)
+  const [loadingProgress, setLoadingProgress] = useState(0)
   const [hasError, setHasError] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
   const [renderedPageKey, setRenderedPageKey] = useState("")
@@ -68,7 +69,8 @@ export default function PdfViewer({
   const pageHeight = Math.round(pageWidth * pageAspectRatio)
   const renderKey = `${file}-${pageWidth}-${pageHeight}`
   const isFirstPageRendered = renderedPageKey === renderKey
-  const renderingLabel = isEnglish ? "Rendering pages…" : "పేజీలు సిద్ధమవుతున్నాయి…"
+  const progress = isFirstPageRendered ? 100 : Math.min(95, loadingProgress)
+  const renderingLabel = isEnglish ? "Preparing first page…" : "మొదటి పేజీ సిద్ధమవుతోంది…"
 
   function handleLoadError(error: Error) {
     setErrorMessage(error.message)
@@ -98,7 +100,15 @@ export default function PdfViewer({
         <Document
           key={file}
           file={file}
-          onLoadSuccess={({ numPages }) => setPageCount(numPages)}
+          onLoadProgress={({ loaded, total }) => {
+            if (total > 0) {
+              setLoadingProgress(Math.min(95, Math.floor((loaded / total) * 95)))
+            }
+          }}
+          onLoadSuccess={({ numPages }) => {
+            setPageCount(numPages)
+            setLoadingProgress(95)
+          }}
           onLoadError={handleLoadError}
           onSourceError={handleLoadError}
           loading={null}
@@ -123,15 +133,22 @@ export default function PdfViewer({
                     {!isFirstPageRendered && (
                       <div className="absolute inset-0 z-30 flex items-center justify-center bg-white/95 px-6">
                         <div role="status" aria-label={renderingLabel} className="w-full max-w-md">
-                          <div className="mb-2 text-xs font-semibold text-stone-700">
-                            {renderingLabel}
+                          <div className="mb-2 flex items-center justify-between gap-3 text-xs font-semibold text-stone-700">
+                            <span>{renderingLabel}</span>
+                            <span className="tabular-nums">{progress}%</span>
                           </div>
                           <div
                             role="progressbar"
                             aria-label={renderingLabel}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={progress}
                             className="h-2.5 overflow-hidden rounded-full bg-stone-200"
                           >
-                            <div className="h-full w-2/5 animate-pulse rounded-full bg-brand-crimson" />
+                            <div
+                              className="h-full rounded-full bg-brand-crimson transition-[width] duration-300"
+                              style={{ width: `${progress}%` }}
+                            />
                           </div>
                         </div>
                       </div>
@@ -177,54 +194,56 @@ export default function PdfViewer({
                   </div>
                 </div>
               </div>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-stone-200 bg-white px-3 py-2">
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setZoom((value) => Math.max(0.75, Number((value - 0.25).toFixed(2))))}
-                    disabled={zoom <= 0.75}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-stone-300 text-stone-700 transition-colors hover:border-brand-crimson hover:text-brand-crimson disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson"
-                    aria-label={isEnglish ? "Zoom out" : "జూమ్ తగ్గించు"}
-                  >
-                    <Minus aria-hidden="true" className="h-4 w-4" />
-                  </button>
-                  <span className="w-12 text-center text-sm font-semibold tabular-nums text-stone-700">
-                    {Math.round(zoom * 100)}%
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setZoom((value) => Math.min(2, Number((value + 0.25).toFixed(2))))}
-                    disabled={zoom >= 2}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-stone-300 text-stone-700 transition-colors hover:border-brand-crimson hover:text-brand-crimson disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson"
-                    aria-label={isEnglish ? "Zoom in" : "జూమ్ పెంచు"}
-                  >
-                    <Plus aria-hidden="true" className="h-4 w-4" />
-                  </button>
+              {!isMobile && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-stone-200 bg-white px-3 py-2">
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setZoom((value) => Math.max(0.75, Number((value - 0.25).toFixed(2))))}
+                      disabled={zoom <= 0.75}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-stone-300 text-stone-700 transition-colors hover:border-brand-crimson hover:text-brand-crimson disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson"
+                      aria-label={isEnglish ? "Zoom out" : "జూమ్ తగ్గించు"}
+                    >
+                      <Minus aria-hidden="true" className="h-4 w-4" />
+                    </button>
+                    <span className="w-12 text-center text-sm font-semibold tabular-nums text-stone-700">
+                      {Math.round(zoom * 100)}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setZoom((value) => Math.min(2, Number((value + 0.25).toFixed(2))))}
+                      disabled={zoom >= 2}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-stone-300 text-stone-700 transition-colors hover:border-brand-crimson hover:text-brand-crimson disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson"
+                      aria-label={isEnglish ? "Zoom in" : "జూమ్ పెంచు"}
+                    >
+                      <Plus aria-hidden="true" className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => bookRef.current?.pageFlip().flipPrev()}
+                      disabled={currentPage <= 1}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-700 transition-colors hover:border-brand-crimson hover:text-brand-crimson disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson"
+                      aria-label={isEnglish ? "Previous page" : "మునుపటి పేజీ"}
+                    >
+                      <ChevronLeft aria-hidden="true" className="h-5 w-5" />
+                    </button>
+                    <span className="min-w-0 whitespace-nowrap text-center text-sm font-semibold text-stone-700">
+                      {currentPage} / {pageCount}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => bookRef.current?.pageFlip().flipNext()}
+                      disabled={currentPage >= pageCount}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-700 transition-colors hover:border-brand-crimson hover:text-brand-crimson disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson"
+                      aria-label={isEnglish ? "Next page" : "తదుపరి పేజీ"}
+                    >
+                      <ChevronRight aria-hidden="true" className="h-5 w-5" />
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => bookRef.current?.pageFlip().flipPrev()}
-                    disabled={currentPage <= 1}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-700 transition-colors hover:border-brand-crimson hover:text-brand-crimson disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson"
-                    aria-label={isEnglish ? "Previous page" : "మునుపటి పేజీ"}
-                  >
-                    <ChevronLeft aria-hidden="true" className="h-5 w-5" />
-                  </button>
-                  <span className="min-w-0 whitespace-nowrap text-center text-sm font-semibold text-stone-700">
-                    {currentPage} / {pageCount}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => bookRef.current?.pageFlip().flipNext()}
-                    disabled={currentPage >= pageCount}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-700 transition-colors hover:border-brand-crimson hover:text-brand-crimson disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson"
-                    aria-label={isEnglish ? "Next page" : "తదుపరి పేజీ"}
-                  >
-                    <ChevronRight aria-hidden="true" className="h-5 w-5" />
-                  </button>
-                </div>
-              </div>
+              )}
             </>
           ) : null}
         </Document>

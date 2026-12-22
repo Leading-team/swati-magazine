@@ -161,7 +161,7 @@ function SpecialPage() {
               <img
                 src={article.image}
                 alt={isEnglish ? article.titleEn : article.titleTe}
-                className="h-64 w-full object-cover md:h-full md:min-h-80"
+                className="h-64 w-full object-contain md:h-full md:min-h-80 md:object-cover"
                 loading="lazy"
                 decoding="async"
               />
