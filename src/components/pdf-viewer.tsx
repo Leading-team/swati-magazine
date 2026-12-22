@@ -3,7 +3,7 @@ import { Document, Page, pdfjs } from "react-pdf"
 import type { PDFPageProxy } from "pdfjs-dist"
 import PdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?worker"
 import { forwardRef, useEffect, useRef, useState } from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react"
 import "react-pdf/dist/Page/AnnotationLayer.css"
 import "react-pdf/dist/Page/TextLayer.css"
 
@@ -23,10 +23,10 @@ export default function PdfViewer({
   const containerRef = useRef<HTMLDivElement>(null)
   const bookRef = useRef<{ pageFlip: () => { flipNext: () => void; flipPrev: () => void } } | null>(null)
   const [containerWidth, setContainerWidth] = useState(0)
-  const [availableHeight, setAvailableHeight] = useState(0)
   const [pageCount, setPageCount] = useState(0)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageAspectRatio, setPageAspectRatio] = useState(1.414)
+  const [zoom, setZoom] = useState(1)
   const [hasError, setHasError] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
   const [renderedPageKey, setRenderedPageKey] = useState("")
@@ -37,9 +37,6 @@ export default function PdfViewer({
 
     const updateDimensions = () => {
       setContainerWidth(container.clientWidth)
-      setAvailableHeight(
-        Math.max(0, window.innerHeight - container.getBoundingClientRect().top - 16),
-      )
     }
     updateDimensions()
     window.addEventListener("resize", updateDimensions)
@@ -56,20 +53,20 @@ export default function PdfViewer({
   }, [])
 
   const isMobile = containerWidth > 0 && containerWidth < 640
-  const pageWidth = containerWidth > 0
+  const basePageWidth = containerWidth > 0
     ? Math.max(
         1,
         Math.floor(
           Math.min(
             600,
             containerWidth - (isMobile ? 16 : 112),
-            availableHeight > 0 ? availableHeight / pageAspectRatio : 600,
           ),
         ),
       )
     : 0
+  const pageWidth = Math.round(basePageWidth * zoom)
   const pageHeight = Math.round(pageWidth * pageAspectRatio)
-  const renderKey = `${file}-${pageWidth}`
+  const renderKey = `${file}-${pageWidth}-${pageHeight}`
   const isFirstPageRendered = renderedPageKey === renderKey
   const renderingLabel = isEnglish ? "Rendering pages…" : "పేజీలు సిద్ధమవుతున్నాయి…"
 
@@ -108,85 +105,120 @@ export default function PdfViewer({
         >
           {pageCount > 0 && pageWidth > 0 ? (
             <>
-              <div className={`flex justify-center gap-3 ${isMobile ? "flex-col items-center" : "flex-row items-end"}`}>
+              <div
+                className="w-full rounded-lg border border-stone-200 bg-stone-100"
+                style={{ minHeight: isMobile ? "clamp(420px, 80vh, 800px)" : "clamp(500px, 86vh, 1000px)" }}
+              >
                 <div
-                  className="relative isolate shrink-0 overflow-hidden"
-                  style={{
-                    width: pageWidth,
-                    height: pageHeight,
-                  }}
+                  className="flex min-w-full w-max items-center justify-center p-3"
+                  style={{ minHeight: isMobile ? "clamp(420px, 80vh, 800px)" : "clamp(500px, 86vh, 1000px)" }}
                 >
-                  {!isFirstPageRendered && (
-                    <div className="absolute inset-0 z-30 flex items-center justify-center bg-white/95 px-6">
-                      <div role="status" aria-label={renderingLabel} className="w-full max-w-md">
-                        <div className="mb-2 text-xs font-semibold text-stone-700">
-                          {renderingLabel}
-                        </div>
-                        <div
-                          role="progressbar"
-                          aria-label={renderingLabel}
-                          className="h-2.5 overflow-hidden rounded-full bg-stone-200"
-                        >
-                          <div className="h-full w-2/5 animate-pulse rounded-full bg-brand-crimson" />
+                  <div
+                    className="relative isolate shrink-0 overflow-hidden shadow-md"
+                    style={{
+                      width: pageWidth,
+                      height: pageHeight,
+                    }}
+                  >
+                    {!isFirstPageRendered && (
+                      <div className="absolute inset-0 z-30 flex items-center justify-center bg-white/95 px-6">
+                        <div role="status" aria-label={renderingLabel} className="w-full max-w-md">
+                          <div className="mb-2 text-xs font-semibold text-stone-700">
+                            {renderingLabel}
+                          </div>
+                          <div
+                            role="progressbar"
+                            aria-label={renderingLabel}
+                            className="h-2.5 overflow-hidden rounded-full bg-stone-200"
+                          >
+                            <div className="h-full w-2/5 animate-pulse rounded-full bg-brand-crimson" />
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  )}
-                  <HTMLFlipBook
-                    key={`${file}-${pageWidth}`}
-                    ref={bookRef}
-                    className="flip-book"
-                    style={{}}
-                    width={pageWidth}
-                    height={pageHeight}
-                    size="stretch"
-                    minWidth={pageWidth}
-                    maxWidth={600}
-                    minHeight={Math.min(320, pageHeight)}
-                    maxHeight={Math.max(792, pageHeight)}
-                    startPage={currentPage - 1}
-                    drawShadow
-                    flippingTime={700}
-                    usePortrait
-                    startZIndex={0}
-                    autoSize
-                    maxShadowOpacity={0.45}
-                    showCover={false}
-                    mobileScrollSupport={false}
-                    swipeDistance={25}
-                    clickEventForward
-                    useMouseEvents
-                    showPageCorners={false}
-                    disableFlipByClick={false}
-                    onFlip={(event) => setCurrentPage(event.data + 1)}
-                  >
-                    {Array.from({ length: pageCount }, (_, index) => (
-                      <PdfPage
-                        key={`${file}-${index + 1}`}
-                        pageNumber={index + 1}
-                        width={pageWidth}
-                        onLoadSuccess={index === 0 ? handlePageLoad : undefined}
-                        onRenderSuccess={index === 0 ? () => setRenderedPageKey(renderKey) : undefined}
-                      />
-                    ))}
-                  </HTMLFlipBook>
+                    )}
+                    <HTMLFlipBook
+                      key={`${file}-${pageWidth}-${pageHeight}`}
+                      ref={bookRef}
+                      className="flip-book"
+                      style={{}}
+                      width={pageWidth}
+                      height={pageHeight}
+                      size="stretch"
+                      minWidth={pageWidth}
+                      maxWidth={pageWidth}
+                      minHeight={pageHeight}
+                      maxHeight={pageHeight}
+                      startPage={currentPage - 1}
+                      drawShadow
+                      flippingTime={700}
+                      usePortrait
+                      startZIndex={0}
+                      autoSize
+                      maxShadowOpacity={0.45}
+                      showCover={false}
+                      mobileScrollSupport={false}
+                      swipeDistance={25}
+                      clickEventForward
+                      useMouseEvents
+                      showPageCorners={false}
+                      disableFlipByClick={false}
+                      onFlip={(event) => setCurrentPage(event.data + 1)}
+                    >
+                      {Array.from({ length: pageCount }, (_, index) => (
+                        <PdfPage
+                          key={`${file}-${index + 1}`}
+                          pageNumber={index + 1}
+                          width={pageWidth}
+                          onLoadSuccess={index === 0 ? handlePageLoad : undefined}
+                          onRenderSuccess={index === 0 ? () => setRenderedPageKey(renderKey) : undefined}
+                        />
+                      ))}
+                    </HTMLFlipBook>
+                  </div>
                 </div>
-                <div className={isMobile ? "mt-3 flex items-center gap-4" : "grid w-[76px] shrink-0 grid-cols-2 justify-items-center gap-x-1 gap-y-2"}>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-stone-200 bg-white px-3 py-2">
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setZoom((value) => Math.max(0.75, Number((value - 0.25).toFixed(2))))}
+                    disabled={zoom <= 0.75}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-stone-300 text-stone-700 transition-colors hover:border-brand-crimson hover:text-brand-crimson disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson"
+                    aria-label={isEnglish ? "Zoom out" : "జూమ్ తగ్గించు"}
+                  >
+                    <Minus aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                  <span className="w-12 text-center text-sm font-semibold tabular-nums text-stone-700">
+                    {Math.round(zoom * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setZoom((value) => Math.min(2, Number((value + 0.25).toFixed(2))))}
+                    disabled={zoom >= 2}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-stone-300 text-stone-700 transition-colors hover:border-brand-crimson hover:text-brand-crimson disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson"
+                    aria-label={isEnglish ? "Zoom in" : "జూమ్ పెంచు"}
+                  >
+                    <Plus aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={() => bookRef.current?.pageFlip().flipPrev()}
-                    className={`inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-700 transition-colors hover:border-brand-crimson hover:text-brand-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson ${isMobile ? "" : "col-start-1 row-start-2"}`}
+                    disabled={currentPage <= 1}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-700 transition-colors hover:border-brand-crimson hover:text-brand-crimson disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson"
                     aria-label={isEnglish ? "Previous page" : "మునుపటి పేజీ"}
                   >
                     <ChevronLeft aria-hidden="true" className="h-5 w-5" />
                   </button>
-                  <span className={`min-w-0 whitespace-nowrap text-center text-sm font-semibold text-stone-700 ${isMobile ? "" : "col-span-2 row-start-1"}`}>
+                  <span className="min-w-0 whitespace-nowrap text-center text-sm font-semibold text-stone-700">
                     {currentPage} / {pageCount}
                   </span>
                   <button
                     type="button"
                     onClick={() => bookRef.current?.pageFlip().flipNext()}
-                    className={`inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-700 transition-colors hover:border-brand-crimson hover:text-brand-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson ${isMobile ? "" : "col-start-2 row-start-2"}`}
+                    disabled={currentPage >= pageCount}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-700 transition-colors hover:border-brand-crimson hover:text-brand-crimson disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-crimson"
                     aria-label={isEnglish ? "Next page" : "తదుపరి పేజీ"}
                   >
                     <ChevronRight aria-hidden="true" className="h-5 w-5" />
@@ -218,7 +250,7 @@ const PdfPage = forwardRef<HTMLDivElement, PdfPageProps>(function PdfPage(
       ref={ref}
       className="h-full w-full overflow-hidden bg-white"
     >
-      <div className="flex h-full w-full items-center justify-center">
+      <div className="flex h-full w-full items-start justify-center">
         <Page
           pageNumber={pageNumber}
           width={width}
