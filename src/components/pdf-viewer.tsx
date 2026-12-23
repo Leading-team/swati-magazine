@@ -239,8 +239,7 @@ export default function PdfViewer({
                   </div>
                 </div>
               </div>
-              {!isMobile && (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-stone-200 bg-white px-3 py-2">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-stone-200 bg-white px-3 py-2">
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
@@ -287,8 +286,7 @@ export default function PdfViewer({
                       <ChevronRight aria-hidden="true" className="h-5 w-5" />
                     </button>
                   </div>
-                </div>
-              )}
+              </div>
             </>
           ) : null}
         </Document>
