@@ -201,7 +201,7 @@ export default function PdfViewer({
                         key={`${file}-${pageWidth}-${pageHeight}`}
                         ref={bookRef}
                         className="flip-book"
-                        style={{}}
+                        style={{ touchAction: "pan-y pinch-zoom" }}
                         width={pageWidth}
                         height={pageHeight}
                         size="stretch"
@@ -217,7 +217,7 @@ export default function PdfViewer({
                         autoSize
                         maxShadowOpacity={0.45}
                         showCover={false}
-                        mobileScrollSupport={false}
+                        mobileScrollSupport
                         swipeDistance={25}
                         clickEventForward
                         useMouseEvents

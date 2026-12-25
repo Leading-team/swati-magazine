@@ -325,7 +325,7 @@ function IndexComponent() {
             {isEnglish ? 'More special stories' : 'మరిన్ని ప్రత్యేకం'} <ArrowRight size={14} />
           </a> */}
         </div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-5 xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4">
           {specialItems.map((story, index) => (
             <article
               key={`${story.title}-${index}`}
@@ -337,9 +337,9 @@ function IndexComponent() {
                 loading="lazy"
                 decoding="async"
                 onError={handleImageError}
-                className="mx-auto h-[180px] w-[180px] max-w-full rounded-lg object-contain transition duration-500 group-hover:scale-105"
+                className="mx-auto aspect-square w-full max-w-[240px] rounded-lg object-contain transition duration-500 group-hover:scale-105"
               />
-              <div className="mx-auto w-[180px] max-w-full pt-2">
+              <div className="mx-auto w-full max-w-[240px] pt-2">
                 <h3 className="font-telugu font-bold text-stone-800">{story.title}</h3>
                 <p className="mt-1 font-telugu text-[12px] leading-5 text-stone-600">{story.description}</p>
               </div>

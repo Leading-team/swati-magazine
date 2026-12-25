@@ -8,6 +8,7 @@ import { useLanguage } from '../lib/language'
 import { saveSubscriberSession } from '../lib/subscriberSession'
 import {
   addNewSubscriber,
+  forgotSubscriberPassword,
   getSubscriptionCountries,
   verifySubscriberLogin,
 } from '../lib/subscriptionApi'
@@ -54,9 +55,12 @@ const copy = {
     signingIn: 'Signing in…',
     signupButton: 'Sign up',
     signingUp: 'Creating account…',
+    sendingResetLink: 'Sending…',
     emailUsernameNote: 'Note: Use your email address as your username when signing in.',
     signupSuccess: 'Your account has been created.',
+    resetLinkSent: 'If an account exists for this email, password reset instructions will be sent.',
     sendResetLink: 'Send',
+    resetPasswordRequestFailed: 'Unable to send password reset instructions right now. Please try again.',
     loginFailed: 'The email or password is incorrect.',
     loginRequestFailed: 'Unable to sign in right now. Please try again.',
     signupRequestFailed: 'Unable to create your account right now. Please try again.',
@@ -99,9 +103,12 @@ const copy = {
     signingIn: 'లాగిన్ అవుతోంది…',
     signupButton: 'సైన్ అప్ చేయండి',
     signingUp: 'ఖాతా సృష్టిస్తోంది…',
+    sendingResetLink: 'పంపిస్తోంది…',
     emailUsernameNote: 'గమనిక: లాగిన్ చేసేటప్పుడు మీ ఇమెయిల్ చిరునామాను వినియోగదారు పేరుగా ఉపయోగించండి.',
     signupSuccess: 'మీ ఖాతా సృష్టించబడింది.',
+    resetLinkSent: 'ఈ ఇమెయిల్‌కు ఖాతా ఉంటే, పాస్‌వర్డ్ రీసెట్ సూచనలు పంపబడతాయి.',
     sendResetLink: 'పంపండి',
+    resetPasswordRequestFailed: 'ఇప్పుడు పాస్‌వర్డ్ రీసెట్ సూచనలు పంపలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.',
     loginFailed: 'ఇమెయిల్ లేదా పాస్‌వర్డ్ తప్పుగా ఉంది.',
     loginRequestFailed: 'ఇప్పుడు లాగిన్ చేయలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.',
     signupRequestFailed: 'ఇప్పుడు ఖాతా సృష్టించలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.',
@@ -280,7 +287,18 @@ function LoginPage() {
       return
     }
 
-    setNotice(text.unavailable)
+    const email = String(formData.get('email') ?? '').trim()
+    setIsSubmitting(true)
+    setNotice('')
+
+    try {
+      const result = await forgotSubscriberPassword(email)
+      setNotice(result?.message || text.resetLinkSent)
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : text.resetPasswordRequestFailed)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   function changeMode(nextMode: AccountMode) {
@@ -519,7 +537,9 @@ function LoginPage() {
                     ? isSubmitting
                       ? text.signingUp
                       : text.signupButton
-                    : text.sendResetLink}
+                    : isSubmitting
+                      ? text.sendingResetLink
+                      : text.sendResetLink}
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </button>
             </form>

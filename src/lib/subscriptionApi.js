@@ -79,6 +79,28 @@ export async function addNewSubscriber(subscriber) {
   })
 }
 
+export async function forgotSubscriberPassword(email) {
+  return request('/subscriber/forgot-password', {
+    method: 'POST',
+    body: { email },
+    unwrap: false,
+  })
+}
+
+export async function resetSubscriberPassword({ token, newPassword, confirmPassword }) {
+  const result = await request('/subscriber/reset-password', {
+    method: 'POST',
+    body: { token, newPassword, confirmPassword },
+    unwrap: false,
+  })
+
+  if (result?.success !== true) {
+    throw new Error(result?.message || 'Password could not be updated.')
+  }
+
+  return result
+}
+
 export async function getSubscriptionOffers({ countryId, languageId, signal } = {}) {
   const params = new URLSearchParams({
     CountryId: String(countryId),

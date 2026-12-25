@@ -20,6 +20,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as OrderHistoryRouteImport } from './routes/order-history'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RefundAndCancellationRouteImport } from './routes/refund-and-cancellation'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SpecialRouteImport } from './routes/special'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as TermsAndConditionsRouteImport } from './routes/terms-and-conditions'
@@ -79,6 +80,11 @@ const RefundAndCancellationRoute = RefundAndCancellationRouteImport.update({
   path: '/refund-and-cancellation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SpecialRoute = SpecialRouteImport.update({
   id: '/special',
   path: '/special',
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/order-history': typeof OrderHistoryRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-and-cancellation': typeof RefundAndCancellationRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/special': typeof SpecialRoute
   '/subscription': typeof SubscriptionRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/order-history': typeof OrderHistoryRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-and-cancellation': typeof RefundAndCancellationRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/special': typeof SpecialRoute
   '/subscription': typeof SubscriptionRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
@@ -140,6 +148,7 @@ export interface FileRoutesById {
   '/order-history': typeof OrderHistoryRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-and-cancellation': typeof RefundAndCancellationRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/special': typeof SpecialRoute
   '/subscription': typeof SubscriptionRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
@@ -158,6 +167,7 @@ export interface FileRouteTypes {
     | '/order-history'
     | '/privacy-policy'
     | '/refund-and-cancellation'
+    | '/reset-password'
     | '/special'
     | '/subscription'
     | '/terms-and-conditions'
@@ -174,6 +184,7 @@ export interface FileRouteTypes {
     | '/order-history'
     | '/privacy-policy'
     | '/refund-and-cancellation'
+    | '/reset-password'
     | '/special'
     | '/subscription'
     | '/terms-and-conditions'
@@ -190,6 +201,7 @@ export interface FileRouteTypes {
     | '/order-history'
     | '/privacy-policy'
     | '/refund-and-cancellation'
+    | '/reset-password'
     | '/special'
     | '/subscription'
     | '/terms-and-conditions'
@@ -207,6 +219,7 @@ export interface RootRouteChildren {
   OrderHistoryRoute: typeof OrderHistoryRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RefundAndCancellationRoute: typeof RefundAndCancellationRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SpecialRoute: typeof SpecialRoute
   SubscriptionRoute: typeof SubscriptionRoute
   TermsAndConditionsRoute: typeof TermsAndConditionsRoute
@@ -291,6 +304,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RefundAndCancellationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/special': {
       id: '/special'
       path: '/special'
@@ -327,6 +347,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrderHistoryRoute: OrderHistoryRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RefundAndCancellationRoute: RefundAndCancellationRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SpecialRoute: SpecialRoute,
   SubscriptionRoute: SubscriptionRoute,
   TermsAndConditionsRoute: TermsAndConditionsRoute,
