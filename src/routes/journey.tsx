@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import creator1 from "../assets/creator1.jpg";
-import creator2 from "../assets/creator2.jpg";
+import journeyPageOne from "../assets/43years-page-1.jpg";
+import journeyPageTwo from "../assets/43years-page-2.jpg";
 
 export const Route = createFileRoute("/journey")({
   head: () => ({
@@ -259,16 +259,16 @@ function JourneyPage() {
           className="mx-auto flex w-full max-w-5xl flex-col gap-y-16 overflow-hidden"
         >
           <img
-            src={creator1}
-            alt=""
+            src={journeyPageOne}
+            alt="స్వాతి 43 ఏళ్ల ప్రయాణం - పేజీ 1"
             className="block h-auto w-full"
             loading="eager"
             fetchPriority="high"
             decoding="async"
           />
           <img
-            src={creator2}
-            alt=""
+            src={journeyPageTwo}
+            alt="స్వాతి 43 ఏళ్ల ప్రయాణం - పేజీ 2"
             className="block h-auto w-full"
             loading="lazy"
             decoding="async"
