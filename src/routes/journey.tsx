@@ -256,7 +256,7 @@ function JourneyPage() {
 
         <section
           aria-label="Journey creators"
-          className="flex flex-col gap-y-16 overflow-hidden"
+          className="mx-auto flex w-full max-w-5xl flex-col gap-y-16 overflow-hidden"
         >
           <img
             src={creator1}

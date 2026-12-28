@@ -9,15 +9,6 @@ type NavigationMenu = {
   to: string
 }
 
-function hasSectionImages(menuSections: MenuSectionResponse[]) {
-  return menuSections.some((menu) =>
-    (menu.sections || []).some((section) =>
-      Boolean(section.coverImage?.trim()) ||
-      (section.tiles || []).some((tile) => Boolean(tile.image?.trim())),
-    ),
-  )
-}
-
 export const Route = createFileRoute("/editions")({
   head: () => ({
     meta: [
@@ -70,8 +61,8 @@ function EditionsPage() {
   const { language } = useLanguage()
   const isEnglish = language === "en"
   const menusQuery = useQuery<NavigationMenu[]>({
-    queryKey: ["menus", language],
-    queryFn: ({ signal }) => getAllMenus({ language, signal }),
+    queryKey: ["menus", "te"],
+    queryFn: ({ signal }) => getAllMenus({ language: "te", signal }),
     retry: false,
     staleTime: 5 * 60 * 1000,
   })
@@ -79,28 +70,14 @@ function EditionsPage() {
     (menu) => menu.to.replace(/\/+$/, "") === "/editions",
   )
   const editionsQuery = useQuery<MenuSectionResponse[]>({
-    queryKey: ["menuSections", editionsMenu?.id ?? "fallback", language],
-    queryFn: async ({ signal }) => {
-      const currentSections = editionsMenu?.id != null
-        ? await getMenuSectionsById(editionsMenu.id, { language, signal })
-        : []
-      if (language !== "en" || hasSectionImages(currentSections)) {
-        return currentSections
+    queryKey: ["menuSections", editionsMenu?.id ?? "fallback", "te"],
+    queryFn: ({ signal }) => {
+      if (editionsMenu?.id == null) {
+        throw new Error("The Editions menu is unavailable.")
       }
-
-      const teluguMenus = await getAllMenus({ language: "te", signal })
-      const teluguEditionsMenu = teluguMenus.find(
-        (menu) => menu.to.replace(/\/+$/, "") === "/editions",
-      )
-      if (!teluguEditionsMenu) return currentSections
-
-      const teluguSections = await getMenuSectionsById(teluguEditionsMenu.id, {
-        language: "te",
-        signal,
-      })
-      return hasSectionImages(teluguSections) ? teluguSections : currentSections
+      return getMenuSectionsById(editionsMenu.id, { language: "te", signal })
     },
-    enabled: editionsMenu?.id != null || (language === "en" && menusQuery.isSuccess),
+    enabled: editionsMenu?.id != null,
     retry: false,
     staleTime: 5 * 60 * 1000,
   })

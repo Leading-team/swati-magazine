@@ -121,6 +121,8 @@ const copy = {
   },
 } as const
 
+type NoticeKey = keyof typeof copy.en
+
 export const Route = createFileRoute('/login')({
   head: () => ({
     meta: [
@@ -167,7 +169,7 @@ function LoginPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [mode, setMode] = useState<AccountMode>('login')
-  const [notice, setNotice] = useState('')
+  const [noticeKey, setNoticeKey] = useState<NoticeKey | null>(null)
   const [showSignInAction, setShowSignInAction] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [passwordValue, setPasswordValue] = useState('')
@@ -193,12 +195,12 @@ function LoginPage() {
     const formData = new FormData(event.currentTarget)
     const signupPassword = String(formData.get('password') ?? '')
     if (mode === 'signup' && !isStrongPassword(signupPassword)) {
-      setNotice(text.passwordWeak)
+      setNoticeKey('passwordWeak')
       return
     }
 
     if (mode === 'signup' && formData.get('password') !== formData.get('confirmPassword')) {
-      setNotice(text.passwordMismatch)
+      setNoticeKey('passwordMismatch')
       return
     }
 
@@ -206,12 +208,12 @@ function LoginPage() {
       const email = String(formData.get('email') ?? '').trim()
       const password = String(formData.get('password') ?? '')
       if (!password) {
-        setNotice(text.passwordRequired)
+        setNoticeKey('passwordRequired')
         return
       }
 
       setIsSubmitting(true)
-      setNotice('')
+      setNoticeKey(null)
 
       try {
         const subscriber = await verifySubscriberLogin(email, password)
@@ -225,10 +227,10 @@ function LoginPage() {
           queryClient.setQueryData(['subscriberSession'], session)
           await navigate({ to: '/' })
         } else {
-          setNotice(subscriber.message || text.loginFailed)
+          setNoticeKey('loginFailed')
         }
-      } catch (error) {
-        setNotice(error instanceof Error ? error.message : text.loginRequestFailed)
+      } catch {
+        setNoticeKey('loginRequestFailed')
       } finally {
         setIsSubmitting(false)
       }
@@ -241,21 +243,21 @@ function LoginPage() {
       const email = String(formData.get('email') ?? '').trim()
       const phone = String(formData.get('phone') ?? '').trim()
       if (!signupCountry) {
-        setNotice(text.countriesUnavailable)
+        setNoticeKey('countriesUnavailable')
         return
       }
       const phoneRegion = getPhoneRegion(signupCountry.countrycode)
       if (!phoneRegion) {
-        setNotice(text.phoneCountryUnavailable)
+        setNoticeKey('phoneCountryUnavailable')
         return
       }
       if (!isValidPhoneNumber(phone, phoneRegion)) {
-        setNotice(text.invalidPhoneNumber)
+        setNoticeKey('invalidPhoneNumber')
         return
       }
 
       setIsSubmitting(true)
-      setNotice('')
+      setNoticeKey(null)
 
       try {
         const result = await addNewSubscriber({
@@ -271,15 +273,15 @@ function LoginPage() {
           countryId: Number(signupCountry.country_id),
         })
         if (result?.isExisting === true) {
-          setNotice(text.emailAlreadyExists)
+          setNoticeKey('emailAlreadyExists')
           setShowSignInAction(true)
           return
         }
         setMode('login')
         setPasswordValue('')
-        setNotice(text.signupSuccess)
-      } catch (error) {
-        setNotice(error instanceof Error ? error.message : text.signupRequestFailed)
+        setNoticeKey('signupSuccess')
+      } catch {
+        setNoticeKey('signupRequestFailed')
       } finally {
         setIsSubmitting(false)
       }
@@ -289,13 +291,13 @@ function LoginPage() {
 
     const email = String(formData.get('email') ?? '').trim()
     setIsSubmitting(true)
-    setNotice('')
+    setNoticeKey(null)
 
     try {
-      const result = await forgotSubscriberPassword(email)
-      setNotice(result?.message || text.resetLinkSent)
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : text.resetPasswordRequestFailed)
+      await forgotSubscriberPassword(email)
+      setNoticeKey('resetLinkSent')
+    } catch {
+      setNoticeKey('resetPasswordRequestFailed')
     } finally {
       setIsSubmitting(false)
     }
@@ -304,7 +306,7 @@ function LoginPage() {
   function changeMode(nextMode: AccountMode) {
     setMode(nextMode)
     setPasswordValue('')
-    setNotice('')
+    setNoticeKey(null)
     setShowSignInAction(false)
   }
 
@@ -414,9 +416,7 @@ function LoginPage() {
                   </label>
                   {countriesQuery.isError && (
                     <p role="alert" className="font-telugu text-sm text-red-700 sm:col-span-2">
-                      {countriesQuery.error instanceof Error
-                        ? countriesQuery.error.message
-                        : text.countriesUnavailable}
+                      {text.countriesUnavailable}
                     </p>
                   )}
                 </>
@@ -496,12 +496,12 @@ function LoginPage() {
                 </>
               )}
 
-              {notice && (
+              {noticeKey && (
                 <div
                   role="status"
                   className={`rounded-lg border border-amber-200 bg-amber-50 p-3 font-telugu text-sm text-amber-900 ${mode === 'signup' ? 'sm:col-span-2' : ''}`}
                 >
-                  <span>{notice}</span>
+                  <span>{text[noticeKey]}</span>
                   {showSignInAction && (
                     <button
                       type="button"
