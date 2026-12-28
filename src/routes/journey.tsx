@@ -1,11 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
-import { getAllMenus, getMenuSectionsById } from "../lib/menus";
-import { useLanguage } from "../lib/language";
-import type { MenuSectionResponse } from "../data/homepage-fallback";
-import coverE2 from "../assets/E2.jpg";
-import heroBook from "../assets/edition-bg1.jpg";
+import creator1 from "../assets/creator1.jpg";
+import creator2 from "../assets/creator2.jpg";
 
 export const Route = createFileRoute("/journey")({
   head: () => ({
@@ -82,87 +77,10 @@ const impact = [
 ];
 */
 
-type NavigationMenu = {
-  id: number | string
-  to: string
-}
-
-const journeyBiographies = [
-  {
-    name: "వేమూరి బలరామ్",
-    nameEnglish: "Vemuri Balaram",
-    biography: [
-      "రైతు కుటుంబ నేపథ్యం నుండి వచ్చి, పత్రికా సాహిత్యరంగంలోను ఒడిసిపట్టి, ఎదురీది స్వాతి విజేతగా నిలిచిన సాహసి. పాఠకుల నాడి తెలుసుకుని, వారికి షడ్రుచులు పంచిన సంపాదకుడు. సంపాదక సంవత్సరాలలో జాతీయ రికార్డు, తెలుగు పత్రికారంగంలో సర్క్యులేషన్ రికార్డులు సొంతం చేసుకున్నవారు.",
-      "ప్రతి పేజి ప్రత్యేకం, ప్రతి సంచిక ప్రత్యేక సంచికగా తీర్చిదిద్దిన శ్రమ జీవి. నేపథ్యం లేకున్నా సాహితీరంగాన్ని మధించినవాడు పాఠకుల నాడి తెలిసిన సాహితీ వైద్యుడు. తెలుగు వార పత్రికకు కొత్త రూపమిచ్చిన సాహిత్య శిల్పి. పాఠకదేవుళ్ళకు సరికొత్త రుచులు పంచిన సంపాదకుడు. సంపాదక సంవత్సరాలలో జాతీయ రికార్డు. సపరివార పత్రికకే సృష్టికర్త.",
-    ],
-    biographyEnglish: [
-      "Coming from a farming family, he overcame challenges in literary journalism and made Swati a success. An editor who understood readers' pulse and offered them a rich variety of reading, he set national and circulation records in Telugu journalism during his tenure.",
-      "A tireless worker, he made every page distinctive and every issue a special edition. Though he had no literary background, he immersed himself in literature and became a literary physician who understood readers' pulse. He was a literary craftsman who gave the Telugu weekly a new form, an editor who brought fresh delights to his devoted readers, and the creator of the family magazine.",
-    ],
-  },
-  {
-    name: "మణిచందన",
-    nameEnglish: "Mani Chandana",
-    biography: [
-      "నవతరం ప్రతినిధిగా, కొత్తతరం కోరుకునే అంశాలను పత్రికలోకి ప్రవేశపెట్టిన తగిన అసోసియేట్. మహిళా సాధికారత, కుటుంబ బాధ్యత, ఆరోగ్య అంశాలు, మణి మకుటం చేసింది. ప్రతిక లక్ష్యం, పాఠకుల మనసులను అర్థచేసుకుని, అలరించే శీర్షికలను సృష్టించిన ఉపసంపాదకురాలు.",
-    ],
-    biographyEnglish: [
-      "As a voice for a new generation, she introduced topics that younger readers wanted to see in the magazine. As an associate editor, she brought women's empowerment, family responsibilities, and health into focus. Understanding the magazine's purpose and its readers, she created engaging features as an assistant editor.",
-    ],
-  },
-]
-
 function JourneyPage() {
-  const { language } = useLanguage()
-  const menusQuery = useQuery<NavigationMenu[]>({
-    queryKey: ["menus", language],
-    queryFn: ({ signal }) => getAllMenus({ language, signal }),
-    retry: false,
-    staleTime: 5 * 60 * 1000,
-  })
-  const fallbackMenusQuery = useQuery<NavigationMenu[]>({
-    queryKey: ["menus", "te"],
-    queryFn: ({ signal }) => getAllMenus({ language: "te", signal }),
-    enabled: language === "en",
-    retry: false,
-    staleTime: 5 * 60 * 1000,
-  })
-  const localizedJourneyMenu = menusQuery.data?.find(
-    (menu) => menu.to.replace(/\/+$/, "") === "/journey",
-  )
-  const fallbackJourneyMenu = fallbackMenusQuery.data?.find(
-    (menu) => menu.to.replace(/\/+$/, "") === "/journey",
-  )
-  const journeyMenu =
-    language === "en"
-      ? fallbackJourneyMenu || localizedJourneyMenu
-      : localizedJourneyMenu
-  const journeySectionsQuery = useQuery<MenuSectionResponse[]>({
-    queryKey: ["menuSections", journeyMenu?.id, language],
-    queryFn: ({ signal }) => {
-      if (journeyMenu?.id == null) {
-        throw new Error("The Journey menu is unavailable.")
-      }
-      return getMenuSectionsById(journeyMenu.id, { language, signal })
-    },
-    enabled:
-      journeyMenu?.id != null &&
-      (language !== "en" || fallbackMenusQuery.isSuccess || fallbackMenusQuery.isError),
-    retry: false,
-    staleTime: 5 * 60 * 1000,
-  })
-  const images = (journeySectionsQuery.data || [])
-    .flatMap((menu) => menu.sections || [])
-    .flatMap((section) => section.tiles || [])
-    .filter((tile) => tile.image?.trim())
-    .map((tile) => ({
-      src: tile.image!.trim(),
-      alt: tile.title?.trim() || tile.titleEn?.trim() || "",
-    }))
-
   return (
     <div>
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-5 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl space-y-0 px-4 py-5 sm:px-6 lg:px-8">
         {/* <section className="relative isolate grid min-h-72 items-center overflow-hidden rounded-lg bg-[#f8f0e5] md:grid-cols-2">
           <img
             src={heroBook}
@@ -336,71 +254,26 @@ function JourneyPage() {
         </section>
         */}
 
-        {/* {(menusQuery.error || journeySectionsQuery.error) && (
-          <p role="alert" className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            {journeySectionsQuery.error?.message || menusQuery.error?.message}
-          </p>
-        )} */}
-        {menusQuery.isLoading ||
-        (language === "en" && fallbackMenusQuery.isLoading) ||
-        journeySectionsQuery.isLoading ? (
-          <p role="status" className="py-8 text-center text-sm text-stone-600">
-            ప్రయాణ చిత్రాలు లోడ్ అవుతున్నాయి…
-          </p>
-        ) : images.length > 0 ? (
-          <section
-            aria-label="ప్రయాణ చిత్రాలు"
-            className="grid items-stretch gap-5 py-5 sm:grid-cols-2 sm:gap-6"
-          >
-            {images.slice(0, journeyBiographies.length).map((image, index) => {
-              const biography = journeyBiographies[index]
-              const paragraphs =
-                language === "en"
-                  ? biography.biographyEnglish
-                  : biography.biography
-              return (
-                <article
-                  key={`${image.src}-${index}`}
-                  className="flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-md transition-shadow duration-200 hover:shadow-xl"
-                >
-                  <div className="aspect-square w-full overflow-hidden bg-stone-100">
-                    <img
-                      src={image.src}
-                      alt={
-                        image.alt ||
-                        (language === "en" ? biography.nameEnglish : biography.name)
-                      }
-                      className="h-full w-full object-cover object-left"
-                      loading={index === 0 ? "eager" : "lazy"}
-                      fetchPriority={index === 0 ? "high" : "auto"}
-                      decoding="async"
-                    />
-                  </div>
-                  <div className="flex-1 space-y-3 bg-[#fffaf2] p-5 sm:p-6">
-                    <h2 className="border-l-4 border-brand-crimson pl-3 font-serif text-lg font-bold text-stone-900 sm:text-xl">
-                      {language === "en" ? biography.nameEnglish : biography.name}
-                    </h2>
-                    {paragraphs.map((paragraph, paragraphIndex) => (
-                      <p
-                        key={paragraphIndex}
-                        className="indent-8 text-justify text-sm leading-7 text-stone-700 sm:text-base"
-                      >
-                        {paragraph}
-                      </p>
-                    ))}
-                  </div>
-                </article>
-              )
-            })}
-          </section>
-        ) : (
-          !menusQuery.error &&
-          !journeySectionsQuery.error && (
-            <p className="py-8 text-center text-sm text-stone-600">
-              ప్రయాణ చిత్రాలు ప్రస్తుతం అందుబాటులో లేవు.
-            </p>
-          )
-        )}
+        <section
+          aria-label="Journey creators"
+          className="flex flex-col gap-y-16 overflow-hidden"
+        >
+          <img
+            src={creator1}
+            alt=""
+            className="block h-auto w-full"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
+          <img
+            src={creator2}
+            alt=""
+            className="block h-auto w-full"
+            loading="lazy"
+            decoding="async"
+          />
+        </section>
       </main>
     </div>
   );
