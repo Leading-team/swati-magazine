@@ -555,6 +555,8 @@ function SubscriptionPage() {
         planSlug: planId,
         amount,
         countryCode: country.countrycode?.trim(),
+        countryId: Number(country.country_id),
+        deliveryMethod,
         ...(hasCourier && edition
           ? { edition, term, chargeIds: ['subscription', 'courier'] }
           : {}),

@@ -294,7 +294,7 @@ function LoginPage() {
     setNoticeKey(null)
 
     try {
-      await forgotSubscriberPassword(email)
+      await forgotSubscriberPassword(email, language)
       setNoticeKey('resetLinkSent')
     } catch {
       setNoticeKey('resetPasswordRequestFailed')

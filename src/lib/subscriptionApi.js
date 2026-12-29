@@ -79,10 +79,10 @@ export async function addNewSubscriber(subscriber) {
   })
 }
 
-export async function forgotSubscriberPassword(email) {
+export async function forgotSubscriberPassword(email, language) {
   return request('/subscriber/forgot-password', {
     method: 'POST',
-    body: { email },
+    body: { email, language },
     unwrap: false,
   })
 }
@@ -183,10 +183,16 @@ export async function submitContactEnquiry(enquiry) {
 // }
 
 export async function createSubscriptionCheckout(checkoutData) {
- // return request('/payment/initiate', { method: 'POST', body: checkoutData })
+  const { deliveryMethod, ...checkoutPayload } = checkoutData
+  const deliveryType =
+    checkoutPayload.deliveryType ??
+    (deliveryMethod === 'fastCourier' || deliveryMethod === 'courier' ? 'C' : 'P')
   const checkout = await request('/payment/initiate', {
     method: 'POST',
-    body: checkoutData,
+    body: {
+      ...checkoutPayload,
+      deliveryType,
+    },
   })
   postToGateway(checkout)
   return checkout
