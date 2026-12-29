@@ -152,11 +152,12 @@ export async function getSubscriberSubscriptionPlans(subscriberId, { signal } = 
   })
 }
 
-export async function cancelSubscriberSubscription(subscriptionId) {
-  return request(
-    `/subscriptionplan/Cancelsubscription/${encodeURIComponent(subscriptionId)}`,
-    { method: 'POST' },
-  )
+export async function cancelSubscriberSubscription(orderId) {
+  const normalizedOrderId = orderId.replace(/^#/, '')
+  return request('/payment/cancel', {
+    method: 'POST',
+    body: { OrderId: normalizedOrderId },
+  })
 }
 
 export async function getSubscriptionCountries({ signal } = {}) {

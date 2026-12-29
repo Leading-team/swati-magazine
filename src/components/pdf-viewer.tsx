@@ -26,7 +26,7 @@ export default function PdfViewer({
   const [pageCount, setPageCount] = useState(0)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageAspectRatio, setPageAspectRatio] = useState(1.414)
-  const [zoom, setZoom] = useState(1)
+  const [zoom, setZoom] = useState(1.25)
   const [loadingProgress, setLoadingProgress] = useState(0)
   const [hasError, setHasError] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")

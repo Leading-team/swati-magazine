@@ -442,7 +442,7 @@ setSuccessMessage('');
                   className="h-11 rounded-md border border-stone-300 bg-white px-3 text-sm font-normal outline-none transition placeholder:text-stone-400 focus:border-brand-crimson focus:ring-2 focus:ring-brand-crimson/10"
                   placeholder={text.fullName}
                 />
-                {fieldErrors.name && <span id="contact-name-error" className="text-xs font-normal text-red-700">{fieldErrors.name}</span>}
+                {fieldErrors.name && <span id="contact-name-error" className="text-xs font-normal text-red-700">{text.nameInvalid}</span>}
               </label>
               <label className="grid gap-1.5 text-xs font-semibold text-stone-700">
                 {text.email}
@@ -461,7 +461,7 @@ setSuccessMessage('');
                   className="h-11 rounded-md border border-stone-300 bg-white px-3 text-sm font-normal outline-none transition placeholder:text-stone-400 focus:border-brand-crimson focus:ring-2 focus:ring-brand-crimson/10"
                   placeholder={text.email}
                 />
-                {fieldErrors.email && <span id="contact-email-error" className="text-xs font-normal text-red-700">{fieldErrors.email}</span>}
+                {fieldErrors.email && <span id="contact-email-error" className="text-xs font-normal text-red-700">{text.emailInvalid}</span>}
               </label>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -485,7 +485,7 @@ setSuccessMessage('');
                   className="h-11 rounded-md border border-stone-300 bg-white px-3 text-sm font-normal outline-none transition placeholder:text-stone-400 focus:border-brand-crimson focus:ring-2 focus:ring-brand-crimson/10"
                   placeholder={text.phone}
                 />
-                {fieldErrors.phone && <span id="contact-phone-error" className="text-xs font-normal text-red-700">{fieldErrors.phone}</span>}
+                {fieldErrors.phone && <span id="contact-phone-error" className="text-xs font-normal text-red-700">{text.phoneInvalid}</span>}
               </label>
               <label className="grid gap-1.5 text-xs font-semibold text-stone-700">
                 {text.enquiry}
@@ -508,7 +508,7 @@ setSuccessMessage('');
                     </option>
                   ))}
                 </select>
-                {fieldErrors.enquiryType && <span id="contact-enquiry-error" className="text-xs font-normal text-red-700">{fieldErrors.enquiryType}</span>}
+                {fieldErrors.enquiryType && <span id="contact-enquiry-error" className="text-xs font-normal text-red-700">{text.enquiryInvalid}</span>}
               </label>
             </div>
             <label className="grid gap-1.5 text-xs font-semibold text-stone-700">
@@ -527,7 +527,7 @@ setSuccessMessage('');
                 className="resize-y rounded-md border border-stone-300 bg-white px-3 py-2.5 text-sm font-normal outline-none transition placeholder:text-stone-400 focus:border-brand-crimson focus:ring-2 focus:ring-brand-crimson/10"
                 placeholder={text.message}
               />
-              {fieldErrors.message && <span id="contact-message-error" className="text-xs font-normal text-red-700">{fieldErrors.message}</span>}
+              {fieldErrors.message && <span id="contact-message-error" className="text-xs font-normal text-red-700">{text.messageInvalid}</span>}
             </label>
                       {successMessage && (
   <div className="success-message" role="alert">
