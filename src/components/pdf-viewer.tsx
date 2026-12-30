@@ -26,11 +26,24 @@ export default function PdfViewer({
   const [pageCount, setPageCount] = useState(0)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageAspectRatio, setPageAspectRatio] = useState(1.414)
-  const [zoom, setZoom] = useState(1.25)
+  const [zoom, setZoom] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches
+      ? 1.25
+      : 1,
+  )
   const [loadingProgress, setLoadingProgress] = useState(0)
   const [hasError, setHasError] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
   const [renderedPageKey, setRenderedPageKey] = useState("")
+
+  useEffect(() => {
+    const desktopQuery = window.matchMedia("(min-width: 640px)")
+    const updateDefaultZoom = () => setZoom(desktopQuery.matches ? 1.25 : 1)
+
+    updateDefaultZoom()
+    desktopQuery.addEventListener("change", updateDefaultZoom)
+    return () => desktopQuery.removeEventListener("change", updateDefaultZoom)
+  }, [])
 
   useEffect(() => {
     const container = containerRef.current
@@ -72,6 +85,8 @@ export default function PdfViewer({
   const progress = isFirstPageRendered ? 100 : Math.min(95, loadingProgress)
   const renderingLabel = isEnglish ? "Preparing first page…" : "మొదటి పేజీ సిద్ధమవుతోంది…"
   const stageStyle = isMobile ? undefined : { minHeight: "clamp(500px, 86vh, 1000px)" }
+  const isMobileZoomedOut = isMobile && zoom < 1
+  const allowPageFlipGestures = !isMobileZoomedOut
 
   function handleLoadError(error: Error) {
     setErrorMessage(error.message)
@@ -156,11 +171,13 @@ export default function PdfViewer({
           {pageCount > 0 && pageWidth > 0 ? (
             <>
               <div
-                className="w-full"
+                className="w-full overflow-x-auto overscroll-x-contain"
                 style={stageStyle}
               >
                 <div
-                  className="flex min-w-full w-max items-center justify-center p-3"
+                  className={`flex min-w-full w-max items-center p-3 ${
+                    isMobile ? "justify-start" : "justify-center"
+                  }`}
                   style={stageStyle}
                 >
                   <div
@@ -201,7 +218,11 @@ export default function PdfViewer({
                         key={`${file}-${pageWidth}-${pageHeight}`}
                         ref={bookRef}
                         className="flip-book"
-                        style={{ touchAction: "pan-y pinch-zoom" }}
+                        style={{
+                          touchAction: isMobileZoomedOut
+                            ? "pan-x pan-y"
+                            : "pan-y pinch-zoom",
+                        }}
                         width={pageWidth}
                         height={pageHeight}
                         size="stretch"
@@ -217,12 +238,12 @@ export default function PdfViewer({
                         autoSize
                         maxShadowOpacity={0.45}
                         showCover={false}
-                        mobileScrollSupport
+                        mobileScrollSupport={allowPageFlipGestures}
                         swipeDistance={25}
                         clickEventForward
-                        useMouseEvents
+                        useMouseEvents={allowPageFlipGestures}
                         showPageCorners={false}
-                        disableFlipByClick={false}
+                        disableFlipByClick={!allowPageFlipGestures}
                         onFlip={(event) => setCurrentPage(event.data + 1)}
                       >
                         {Array.from({ length: pageCount }, (_, index) => (

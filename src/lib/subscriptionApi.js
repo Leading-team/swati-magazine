@@ -1,5 +1,30 @@
 import { API_BASE_URL } from './apiBaseUrl'
 
+function removeExpiredBlobSasUrls(value) {
+  if (Array.isArray(value)) return value.map(removeExpiredBlobSasUrls)
+  if (!value || typeof value !== 'object') return value
+
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => {
+      if (
+        typeof item === 'string' &&
+        /^https:\/\/[^/?]+\.blob\.core\.windows\.net\//i.test(item)
+      ) {
+        try {
+          const url = new URL(item)
+          const expiry = url.searchParams.get('se')
+          if (expiry && Number.isNaN(Date.parse(expiry)) === false && Date.parse(expiry) <= Date.now()) {
+            return [key, '']
+          }
+        } catch {
+          return [key, item]
+        }
+      }
+      return [key, removeExpiredBlobSasUrls(item)]
+    }),
+  )
+}
+
 async function request(endpoint, { method = 'GET', body, signal, unwrap = true } = {}) {
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     method,
@@ -106,9 +131,11 @@ export async function getSubscriptionOffers({ countryId, languageId, signal } = 
     CountryId: String(countryId),
     LanguageId: String(languageId),
   })
-  return asArray(
-    await request(`/subscriptionplan/GetAllSubscriptionPlans?${params}`, { signal }),
-    'plans',
+  return removeExpiredBlobSasUrls(
+    asArray(
+      await request(`/subscriptionplan/GetAllSubscriptionPlans?${params}`, { signal }),
+      'plans',
+    ),
   )
 }
 

@@ -42,6 +42,31 @@ function handleImageError(event: SyntheticEvent<HTMLImageElement>) {
   event.currentTarget.src = noImage
 }
 
+function removeExpiredBlobSasUrls(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(removeExpiredBlobSasUrls)
+  if (!value || typeof value !== 'object') return value
+
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => {
+      if (
+        typeof item === 'string' &&
+        /^https:\/\/[^/?]+\.blob\.core\.windows\.net\//i.test(item)
+      ) {
+        try {
+          const url = new URL(item)
+          const expiry = url.searchParams.get('se')
+          if (expiry && !Number.isNaN(Date.parse(expiry)) && Date.parse(expiry) <= Date.now()) {
+            return [key, '']
+          }
+        } catch {
+          return [key, item]
+        }
+      }
+      return [key, removeExpiredBlobSasUrls(item)]
+    }),
+  )
+}
+
 export const Route = createFileRoute('/')({
   component: IndexComponent,
 })
@@ -97,7 +122,11 @@ function IndexComponent() {
     hasContactDetailsError ||
     (!isLoadingContactDetails && fetchedActiveContactDetails.length === 0)
 
-  const sections = (hasSectionData ? sectionDetails ?? [] : fallbackSectionDetails).flatMap(
+  const sections = (
+    removeExpiredBlobSasUrls(
+      hasSectionData ? sectionDetails ?? [] : fallbackSectionDetails,
+    ) as MenuSectionResponse[]
+  ).flatMap(
     (menu) => (Array.isArray(menu.sections) ? menu.sections : []),
   )
   const activeContactDetails = fetchedActiveContactDetails.length

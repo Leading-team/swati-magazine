@@ -1,5 +1,30 @@
 import { API_BASE_URL } from './apiBaseUrl'
 
+function removeExpiredBlobSasUrls(value) {
+  if (Array.isArray(value)) return value.map(removeExpiredBlobSasUrls)
+  if (!value || typeof value !== 'object') return value
+
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => {
+      if (
+        typeof item === 'string' &&
+        /^https:\/\/[^/?]+\.blob\.core\.windows\.net\//i.test(item)
+      ) {
+        try {
+          const url = new URL(item)
+          const expiry = url.searchParams.get('se')
+          if (expiry && Number.isNaN(Date.parse(expiry)) === false && Date.parse(expiry) <= Date.now()) {
+            return [key, '']
+          }
+        } catch {
+          return [key, item]
+        }
+      }
+      return [key, removeExpiredBlobSasUrls(item)]
+    }),
+  )
+}
+
 function extractMenus(payload) {
   if (Array.isArray(payload)) return payload
 
@@ -95,5 +120,5 @@ export async function getMenuSectionsById(menuId = 1, { language = 'te', signal 
     throw new Error(`Unable to load homepage sections (HTTP ${response.status}).`)
   }
 
-  return extractMenuSections(await response.json())
+  return removeExpiredBlobSasUrls(extractMenuSections(await response.json()))
 }
