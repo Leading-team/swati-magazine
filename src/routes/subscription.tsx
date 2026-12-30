@@ -251,6 +251,81 @@ const pageCopy = {
   },
 }
 
+const subscriptionPanels = [
+  {
+    title: 'స్వాతి వారపత్రిక',
+    englishTitle: 'Swati Weekly',
+    label: 'వారపత్రిక',
+    englishLabel: 'Weekly',
+    features: [
+      {
+        telugu: 'వారానికోసారి మీ ముంగిట స్వాతి',
+        english: 'Swati at your doorstep once a week',
+      },
+      {
+        telugu: 'రాజకీయాలు, ఆరోగ్యం, సినిమా, సమకాలీన విశేషాలు',
+        english: 'Politics, health, cinema, and contemporary features',
+      },
+      {
+        telugu: 'ఆసక్తికర కథలు, కబుర్లు, జీవితానికి దగ్గరైన విషయాలు',
+        english: 'Interesting stories, news, and life-related topics',
+      },
+      {
+        telugu: 'ప్రతి వారం కొత్త విషయాలతో మీకు తోడుగా',
+        english: 'A weekly companion bringing you fresh topics every week',
+      },
+    ],
+  },
+  {
+    title: 'స్వాతి మాసపత్రిక',
+    englishTitle: 'Swati Monthly',
+    label: 'మాసపత్రిక',
+    englishLabel: 'Monthly',
+    features: [
+      {
+        telugu: 'నెలకోసారి మీ ముంగిట సాహితీ పరిమళం',
+        english: 'The fragrance of literature at your doorstep once a month',
+      },
+      {
+        telugu: 'మనసును కట్టిపడేసే నవలలు, కథలు',
+        english: 'Captivating novels and stories',
+      },
+      {
+        telugu: 'తెలుగు సాహిత్యపు అపురూపమైన అనుభూతులు',
+        english: 'Unique experiences from Telugu literature',
+      },
+      {
+        telugu: 'పఠనాన్ని ప్రేమించే మనసులకు అక్షరాల విందు',
+        english: 'A feast of letters for minds that love reading',
+      },
+    ],
+  },
+  {
+    title: 'స్వాతి ప్రత్యేక సంచికలు',
+    englishTitle: 'Swati Special Issues',
+    label: 'ప్రత్యేక సంచికలు',
+    englishLabel: 'Special Issues',
+    features: [
+      {
+        telugu: 'సంపాదకుని అనుభవాలు, ఆలోచనల అక్షరరూపాలు',
+        english: "The editor’s experiences and thoughts expressed in writing",
+      },
+      {
+        telugu: 'అపురూపమైన రచనల అరుదైన సంకలనాలు',
+        english: 'Rare collections of exceptional literary works',
+      },
+      {
+        telugu: 'జీవితాన్ని ఆవిష్కరించే కథలు, భావాలు',
+        english: 'Stories and ideas that explore life',
+      },
+      {
+        telugu: 'చదివి దాచుకోవాల్సిన.. పదిలపరచుకోవాల్సిన పుస్తకాలు',
+        english: 'Books worth reading and keeping, worth preserving forever',
+      },
+    ],
+  },
+] as const
+
 function validateCheckoutField(
   field: CheckoutField,
   value: string,
@@ -1146,6 +1221,12 @@ function SubscriptionPage() {
               const isDisplayedPriceRefreshing =
                 offerIndex !== 2 && offersQuery.isPlaceholderData
               const popular = offerIndex === 1
+              const panelContent = subscriptionPanels[offerIndex]
+              const panelFeatures = panelContent
+                ? panelContent.features.map((feature) =>
+                    language === 'te' ? feature.telugu : feature.english,
+                  )
+                : copy.features
               return (
                 <article
                   key={`${panelOffer.Title}-${offerIndex}`}
@@ -1173,14 +1254,22 @@ function SubscriptionPage() {
                     </div>
                     <div className="flex min-w-0 flex-col">
                       <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-brand-crimson sm:text-[10px]">
-                        {panelOffer.Title.toLowerCase().includes('weekly')
-                          ? copy.weekly
-                          : panelOffer.Title.toLowerCase().includes('monthly')
-                            ? copy.monthly
-                            : copy.allAccess}
+                        {panelContent
+                          ? language === 'te'
+                            ? panelContent.label
+                            : panelContent.englishLabel
+                          : copy.allAccess}
                       </p>
-                      <h3 className="mt-1 break-words font-telugu text-base font-bold leading-snug text-stone-900 sm:text-lg">
-                        {panelOffer.Title}
+                      <h3
+                        className={`mt-1 break-words text-base font-bold leading-snug text-stone-900 sm:text-lg ${
+                          language === 'te' ? 'font-telugu' : ''
+                        }`}
+                      >
+                        {panelContent
+                          ? language === 'te'
+                            ? panelContent.title
+                            : panelContent.englishTitle
+                          : panelOffer.Title}
                       </h3>
 
                       <div className="mt-3 grid gap-2">
@@ -1248,8 +1337,13 @@ function SubscriptionPage() {
                   </div>
 
                   <ul className="mt-5 flex-1 space-y-3">
-                    {copy.features.map((feature) => (
-                      <li key={feature} className="flex gap-2 font-telugu text-sm leading-6 text-stone-700">
+                    {panelFeatures.map((feature) => (
+                      <li
+                        key={feature}
+                        className={`flex gap-2 text-sm leading-6 text-stone-700 ${
+                          language === 'te' ? 'font-telugu' : ''
+                        }`}
+                      >
                         <Check className="mt-1 h-4 w-4 shrink-0 text-brand-crimson" />
                         {feature}
                       </li>

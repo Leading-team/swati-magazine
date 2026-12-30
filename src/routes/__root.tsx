@@ -1,5 +1,11 @@
 import { useEffect } from 'react'
-import { createRootRouteWithContext, Link, Outlet, useRouterState } from '@tanstack/react-router'
+import {
+  createRootRouteWithContext,
+  Link,
+  Outlet,
+  useRouterState,
+  type ErrorComponentProps,
+} from '@tanstack/react-router'
 import { SiteHeader } from '../components/site-header'
 import { SiteFooter } from '../components/site-footer'
 import { trackPageView } from '../lib/analytics'
@@ -8,6 +14,7 @@ import { LanguageProvider } from '../lib/language'
 export const Route = createRootRouteWithContext()({
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
+  errorComponent: RootErrorComponent,
 })
 
 function RootComponent() {
@@ -32,6 +39,35 @@ function RootComponent() {
         <SiteFooter />
       </div>
     </LanguageProvider>
+  )
+}
+
+function RootErrorComponent({ error, reset }: ErrorComponentProps) {
+  const message = error instanceof Error ? error.message : 'An unexpected application error occurred.'
+
+  return (
+    <section role="alert" className="mx-auto max-w-2xl px-5 py-16 text-center">
+      <h1 className="font-telugu text-2xl font-bold text-stone-900">
+        Unable to load this page
+      </h1>
+      <p className="mt-3 break-words text-sm text-stone-600">{message}</p>
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <button
+          type="button"
+          onClick={reset}
+          className="rounded-md bg-brand-crimson px-5 py-2 text-sm font-bold text-white"
+        >
+          Try again
+        </button>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="rounded-md border border-stone-300 bg-white px-5 py-2 text-sm font-bold text-stone-800"
+        >
+          Reload
+        </button>
+      </div>
+    </section>
   )
 }
 

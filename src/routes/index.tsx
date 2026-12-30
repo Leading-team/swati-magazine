@@ -448,7 +448,7 @@ function IndexComponent() {
         </div>
       </section>
 
-      <div className="about-sections grid overflow-hidden border border-stone-200 md:grid-cols-[1.6fr_1fr]">
+      <div className="about-sections grid overflow-hidden border border-stone-200 md:grid-cols-[1.3fr_1fr]">
         <section id="about" className="about-hero flex min-h-[210px] items-center px-5 py-5 sm:px-8 sm:py-6">
           <div className="max-w-sm">
             <SectionHeading>
@@ -505,7 +505,7 @@ function IndexComponent() {
                   <div className="mt-1 flex flex-col items-center justify-center text-[10px] font-bold leading-4 text-brand-crimson">
                     <a
                       href={`mailto:${contact.email}`}
-                      className="break-all hover:underline"
+                      className="whitespace-nowrap text-[9px] hover:underline sm:text-[10px]"
                     >
                       {contact.email}
                     </a>
