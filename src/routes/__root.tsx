@@ -1,6 +1,8 @@
-import { createRootRouteWithContext, Link, Outlet } from '@tanstack/react-router'
+import { useEffect } from 'react'
+import { createRootRouteWithContext, Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { SiteHeader } from '../components/site-header'
 import { SiteFooter } from '../components/site-footer'
+import { trackPageView } from '../lib/analytics'
 import { LanguageProvider } from '../lib/language'
 
 export const Route = createRootRouteWithContext()({
@@ -9,6 +11,12 @@ export const Route = createRootRouteWithContext()({
 })
 
 function RootComponent() {
+  const pagePath = useRouterState({ select: (state) => state.location.href })
+
+  useEffect(() => {
+    trackPageView()
+  }, [pagePath])
+
   return (
     <LanguageProvider>
       <div

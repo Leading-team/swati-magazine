@@ -54,6 +54,17 @@ type SelectedOffer = {
   countryId: string
 }
 
+type CheckoutField =
+  | 'fullName'
+  | 'email'
+  | 'phone'
+  | 'address'
+  | 'city'
+  | 'state'
+  | 'postalCode'
+
+type CheckoutValidationError = 'required' | 'invalid'
+
 type PaymentResult = {
   success: boolean
   message: string
@@ -138,8 +149,16 @@ const pageCopy = {
     paymentModeLabel: 'చెల్లింపు విధానం',
     close: 'మూసివేయండి',
     countriesUnavailable: 'సభ్యత్వాల కోసం ప్రస్తుతం క్రియాశీల దేశాలు అందుబాటులో లేవు.',
-    invalidCustomerDetails: 'దయచేసి సరైన పేరు, ఇమెయిల్ చిరునామా, 7–15 అంకెల ఫోన్ నంబర్ నమోదు చేయండి.',
-    invalidDeliveryAddress: 'దయచేసి పూర్తి చిరునామా, నగరం, రాష్ట్రం మరియు పిన్ కోడ్ నమోదు చేయండి.',
+    fullNameRequired: 'పూర్తి పేరు నమోదు చేయండి.',
+    fullNameInvalid: 'పేరును 2 నుండి 150 అక్షరాల మధ్య నమోదు చేయండి.',
+    emailRequired: 'ఇమెయిల్ చిరునామా నమోదు చేయండి.',
+    emailInvalid: 'సరైన ఇమెయిల్ చిరునామా నమోదు చేయండి.',
+    phoneRequired: 'ఫోన్ నంబర్ నమోదు చేయండి.',
+    phoneInvalid: '7 నుండి 15 అంకెల సరైన ఫోన్ నంబర్ నమోదు చేయండి.',
+    addressRequired: 'డెలివరీ చిరునామా నమోదు చేయండి.',
+    cityRequired: 'నగరం నమోదు చేయండి.',
+    stateRequired: 'రాష్ట్రం / ప్రావిన్స్ నమోదు చేయండి.',
+    postalCodeRequired: 'పిన్ కోడ్ నమోదు చేయండి.',
     pricingUnavailable: 'ఈ ప్లాన్ ధర అందుబాటులో లేదు. దయచేసి మరో ప్లాన్ ఎంచుకోండి.',
     paymentStartFailed: 'చెల్లింపును ప్రారంభించలేకపోయాము.',
     checkoutProgress: 'చెల్లింపు దశలు',
@@ -215,13 +234,91 @@ const pageCopy = {
     paymentModeLabel: 'Payment method',
     close: 'Close',
     countriesUnavailable: 'No active countries are available for subscriptions.',
-    invalidCustomerDetails: 'Enter a valid name, email address, and phone number with 7–15 digits.',
-    invalidDeliveryAddress: 'Enter your full address, city, state, and postal code.',
+    fullNameRequired: 'Enter your full name.',
+    fullNameInvalid: 'Enter a name between 2 and 150 characters.',
+    emailRequired: 'Enter your email address.',
+    emailInvalid: 'Enter a valid email address.',
+    phoneRequired: 'Enter your phone number.',
+    phoneInvalid: 'Enter a valid phone number with 7–15 digits.',
+    addressRequired: 'Enter your delivery address.',
+    cityRequired: 'Enter your city.',
+    stateRequired: 'Enter your state or province.',
+    postalCodeRequired: 'Enter your postal code.',
     pricingUnavailable: 'Pricing is unavailable for this plan. Please choose another plan.',
     paymentStartFailed: 'Unable to start the payment.',
     checkoutProgress: 'Checkout progress',
     plansLabel: 'Subscription plans',
   },
+}
+
+function validateCheckoutField(
+  field: CheckoutField,
+  value: string,
+): CheckoutValidationError | undefined {
+  const trimmedValue = value.trim()
+  if (!trimmedValue) return 'required'
+
+  switch (field) {
+    case 'fullName':
+      return trimmedValue.length >= 2 && trimmedValue.length <= 150 ? undefined : 'invalid'
+    case 'email':
+      return trimmedValue.length <= 254 &&
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedValue)
+        ? undefined
+        : 'invalid'
+    case 'phone': {
+      const digits = trimmedValue.replace(/\D/g, '')
+      return /^\+?[\d\s().-]+$/.test(trimmedValue) &&
+        digits.length >= 7 &&
+        digits.length <= 15
+        ? undefined
+        : 'invalid'
+    }
+    case 'address':
+    case 'city':
+    case 'state':
+    case 'postalCode':
+      return undefined
+  }
+}
+
+function getCheckoutFieldMessage(
+  field: CheckoutField,
+  error: CheckoutValidationError,
+  copy: (typeof pageCopy)[keyof typeof pageCopy],
+) {
+  const messages: Record<CheckoutField, Record<CheckoutValidationError, string>> = {
+    fullName: {
+      required: copy.fullNameRequired,
+      invalid: copy.fullNameInvalid,
+    },
+    email: {
+      required: copy.emailRequired,
+      invalid: copy.emailInvalid,
+    },
+    phone: {
+      required: copy.phoneRequired,
+      invalid: copy.phoneInvalid,
+    },
+    address: {
+      required: copy.addressRequired,
+      invalid: copy.addressRequired,
+    },
+    city: {
+      required: copy.cityRequired,
+      invalid: copy.cityRequired,
+    },
+    state: {
+      required: copy.stateRequired,
+      invalid: copy.stateRequired,
+    },
+    postalCode: {
+      required: copy.postalCodeRequired,
+      invalid: copy.postalCodeRequired,
+    },
+  }
+
+  return messages[field][error]
 }
 
 function formatPrice(amount: number, country?: SubscriptionCountry) {
@@ -275,9 +372,16 @@ function SubscriptionPage() {
   const [deliveryMethod, setDeliveryMethod] = useState<'post' | 'fastCourier'>('post')
   const [isCheckingOut, setIsCheckingOut] = useState(false)
   const [checkoutError, setCheckoutError] = useState('')
+  const [checkoutFieldErrors, setCheckoutFieldErrors] = useState<
+    Partial<Record<CheckoutField, string>>
+  >({})
   const [paymentResult, setPaymentResult] = useState<PaymentResult | null>(null)
   const copy = pageCopy[language]
   const popupCopy = pageCopy.en
+
+  useEffect(() => {
+    setCheckoutFieldErrors({})
+  }, [language])
 
   useEffect(() => {
     const callbackParams = [
@@ -476,6 +580,7 @@ function SubscriptionPage() {
   function chooseOffer(offer: SubscriptionOffer, plan: SubscriptionPlan, offerIndex: number) {
     if (!country) return
     setCheckoutError('')
+    setCheckoutFieldErrors({})
     setDeliveryMethod('post')
     setSelectedOffer({
       offer,
@@ -483,6 +588,15 @@ function SubscriptionPage() {
       languageCode: offerIndex === 2 ? selectedLanguage?.code : undefined,
       offerIndex,
       countryId: String(country.country_id),
+    })
+  }
+
+  function clearCheckoutFieldError(field: CheckoutField) {
+    setCheckoutFieldErrors((current) => {
+      if (!current[field]) return current
+      const next = { ...current }
+      delete next[field]
+      return next
     })
   }
 
@@ -502,22 +616,29 @@ function SubscriptionPage() {
     const city = String(formData.get('city') || '').trim()
     const state = String(formData.get('state') || '').trim()
     const postalCode = String(formData.get('postalCode') || '').trim()
-    const phoneDigits = phone.replace(/\D/g, '')
-    if (!address || !city || !state || !postalCode) {
-      setCheckoutError(copy.invalidDeliveryAddress)
-      return
+    const values: Record<CheckoutField, string> = {
+      fullName,
+      email,
+      phone,
+      address,
+      city,
+      state,
+      postalCode,
+    }
+    const fieldErrors: Partial<Record<CheckoutField, string>> = {}
+
+    for (const field of Object.keys(values) as CheckoutField[]) {
+      const error = validateCheckoutField(field, values[field])
+      if (error) fieldErrors[field] = getCheckoutFieldMessage(field, error, copy)
     }
 
-    if (
-      fullName.length < 2 ||
-      fullName.length > 150 ||
-      email.length > 254 ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      !/^\+?[\d\s().-]+$/.test(phone) ||
-      phoneDigits.length < 7 ||
-      phoneDigits.length > 15
-    ) {
-      setCheckoutError(copy.invalidCustomerDetails)
+    setCheckoutFieldErrors(fieldErrors)
+    if (Object.keys(fieldErrors).length > 0) {
+      setCheckoutError('')
+      const firstInvalidField = Object.keys(fieldErrors)[0] as CheckoutField
+      event.currentTarget
+        .querySelector<HTMLElement>(`[name="${firstInvalidField}"]`)
+        ?.focus()
       return
     }
 
@@ -728,7 +849,7 @@ function SubscriptionPage() {
             </ol>
           </div>
 
-          <form onSubmit={startPayment} className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1.8fr)_minmax(260px,0.9fr)] lg:items-start">
+          <form onSubmit={startPayment} noValidate className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1.8fr)_minmax(260px,0.9fr)] lg:items-start">
             <section className="rounded-lg border border-stone-200 p-4 sm:p-5" aria-labelledby="delivery-address-title">
               <h3 id="delivery-address-title" className="font-telugu text-lg font-bold text-stone-900">
                 {copy.deliveryAddress}
@@ -738,11 +859,41 @@ function SubscriptionPage() {
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <label className="grid gap-1 text-xs font-medium text-stone-700">
                   {copy.name}
-                  <input name="fullName" autoComplete="name" required minLength={2} maxLength={150} className="h-10 rounded-md border border-stone-300 bg-stone-50 px-3 text-sm focus:border-brand-crimson focus:outline-none focus:ring-1 focus:ring-brand-crimson" />
+                  <input
+                    name="fullName"
+                    autoComplete="name"
+                    required
+                    minLength={2}
+                    maxLength={150}
+                    aria-invalid={Boolean(checkoutFieldErrors.fullName)}
+                    aria-describedby={checkoutFieldErrors.fullName ? 'checkout-fullName-error' : undefined}
+                    onChange={() => clearCheckoutFieldError('fullName')}
+                    className="h-10 rounded-md border border-stone-300 bg-stone-50 px-3 text-sm focus:border-brand-crimson focus:outline-none focus:ring-1 focus:ring-brand-crimson aria-invalid:border-red-600"
+                  />
+                  {checkoutFieldErrors.fullName && (
+                    <span id="checkout-fullName-error" className="text-xs font-normal text-red-700">
+                      {checkoutFieldErrors.fullName}
+                    </span>
+                  )}
                 </label>
                 <label className="grid gap-1 text-xs font-medium text-stone-700">
                   {copy.email}
-                  <input name="email" type="email" autoComplete="email" required maxLength={254} className="h-10 rounded-md border border-stone-300 bg-stone-50 px-3 text-sm focus:border-brand-crimson focus:outline-none focus:ring-1 focus:ring-brand-crimson" />
+                  <input
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    maxLength={254}
+                    aria-invalid={Boolean(checkoutFieldErrors.email)}
+                    aria-describedby={checkoutFieldErrors.email ? 'checkout-email-error' : undefined}
+                    onChange={() => clearCheckoutFieldError('email')}
+                    className="h-10 rounded-md border border-stone-300 bg-stone-50 px-3 text-sm focus:border-brand-crimson focus:outline-none focus:ring-1 focus:ring-brand-crimson aria-invalid:border-red-600"
+                  />
+                  {checkoutFieldErrors.email && (
+                    <span id="checkout-email-error" className="text-xs font-normal text-red-700">
+                      {checkoutFieldErrors.email}
+                    </span>
+                  )}
                 </label>
                 <label className="grid gap-1 text-xs font-medium text-stone-700 sm:col-span-2">
                   {copy.phone}
@@ -753,27 +904,92 @@ function SubscriptionPage() {
                     autoComplete="tel"
                     required
                     maxLength={30}
+                    aria-invalid={Boolean(checkoutFieldErrors.phone)}
+                    aria-describedby={checkoutFieldErrors.phone ? 'checkout-phone-error' : undefined}
                     onChange={(event) => {
                       event.currentTarget.value = event.currentTarget.value.replace(/[^\d+\s().-]/g, '')
+                      clearCheckoutFieldError('phone')
                     }}
-                    className="h-10 rounded-md border border-stone-300 bg-stone-50 px-3 text-sm focus:border-brand-crimson focus:outline-none focus:ring-1 focus:ring-brand-crimson"
+                    className="h-10 rounded-md border border-stone-300 bg-stone-50 px-3 text-sm focus:border-brand-crimson focus:outline-none focus:ring-1 focus:ring-brand-crimson aria-invalid:border-red-600"
                   />
+                  {checkoutFieldErrors.phone && (
+                    <span id="checkout-phone-error" className="text-xs font-normal text-red-700">
+                      {checkoutFieldErrors.phone}
+                    </span>
+                  )}
                 </label>
                 <label className="grid gap-1 text-xs font-medium text-stone-700 sm:col-span-2">
                   {copy.address}
-                  <textarea name="address" autoComplete="street-address" rows={2} required maxLength={300} className="rounded-md border border-stone-300 bg-stone-50 px-3 py-2 text-sm focus:border-brand-crimson focus:outline-none focus:ring-1 focus:ring-brand-crimson" />
+                  <textarea
+                    name="address"
+                    autoComplete="street-address"
+                    rows={2}
+                    required
+                    maxLength={300}
+                    aria-invalid={Boolean(checkoutFieldErrors.address)}
+                    aria-describedby={checkoutFieldErrors.address ? 'checkout-address-error' : undefined}
+                    onChange={() => clearCheckoutFieldError('address')}
+                    className="rounded-md border border-stone-300 bg-stone-50 px-3 py-2 text-sm focus:border-brand-crimson focus:outline-none focus:ring-1 focus:ring-brand-crimson aria-invalid:border-red-600"
+                  />
+                  {checkoutFieldErrors.address && (
+                    <span id="checkout-address-error" className="text-xs font-normal text-red-700">
+                      {checkoutFieldErrors.address}
+                    </span>
+                  )}
                 </label>
                 <label className="grid gap-1 text-xs font-medium text-stone-700">
                   {copy.city}
-                  <input name="city" autoComplete="address-level2" required maxLength={100} className="h-10 rounded-md border border-stone-300 bg-stone-50 px-3 text-sm focus:border-brand-crimson focus:outline-none focus:ring-1 focus:ring-brand-crimson" />
+                  <input
+                    name="city"
+                    autoComplete="address-level2"
+                    required
+                    maxLength={100}
+                    aria-invalid={Boolean(checkoutFieldErrors.city)}
+                    aria-describedby={checkoutFieldErrors.city ? 'checkout-city-error' : undefined}
+                    onChange={() => clearCheckoutFieldError('city')}
+                    className="h-10 rounded-md border border-stone-300 bg-stone-50 px-3 text-sm focus:border-brand-crimson focus:outline-none focus:ring-1 focus:ring-brand-crimson aria-invalid:border-red-600"
+                  />
+                  {checkoutFieldErrors.city && (
+                    <span id="checkout-city-error" className="text-xs font-normal text-red-700">
+                      {checkoutFieldErrors.city}
+                    </span>
+                  )}
                 </label>
                 <label className="grid gap-1 text-xs font-medium text-stone-700">
                   {copy.state}
-                  <input name="state" autoComplete="address-level1" required maxLength={100} className="h-10 rounded-md border border-stone-300 bg-stone-50 px-3 text-sm focus:border-brand-crimson focus:outline-none focus:ring-1 focus:ring-brand-crimson" />
+                  <input
+                    name="state"
+                    autoComplete="address-level1"
+                    required
+                    maxLength={100}
+                    aria-invalid={Boolean(checkoutFieldErrors.state)}
+                    aria-describedby={checkoutFieldErrors.state ? 'checkout-state-error' : undefined}
+                    onChange={() => clearCheckoutFieldError('state')}
+                    className="h-10 rounded-md border border-stone-300 bg-stone-50 px-3 text-sm focus:border-brand-crimson focus:outline-none focus:ring-1 focus:ring-brand-crimson aria-invalid:border-red-600"
+                  />
+                  {checkoutFieldErrors.state && (
+                    <span id="checkout-state-error" className="text-xs font-normal text-red-700">
+                      {checkoutFieldErrors.state}
+                    </span>
+                  )}
                 </label>
                 <label className="grid gap-1 text-xs font-medium text-stone-700">
                   {copy.postalCode}
-                  <input name="postalCode" autoComplete="postal-code" required maxLength={20} className="h-10 rounded-md border border-stone-300 bg-stone-50 px-3 text-sm focus:border-brand-crimson focus:outline-none focus:ring-1 focus:ring-brand-crimson" />
+                  <input
+                    name="postalCode"
+                    autoComplete="postal-code"
+                    required
+                    maxLength={20}
+                    aria-invalid={Boolean(checkoutFieldErrors.postalCode)}
+                    aria-describedby={checkoutFieldErrors.postalCode ? 'checkout-postalCode-error' : undefined}
+                    onChange={() => clearCheckoutFieldError('postalCode')}
+                    className="h-10 rounded-md border border-stone-300 bg-stone-50 px-3 text-sm focus:border-brand-crimson focus:outline-none focus:ring-1 focus:ring-brand-crimson aria-invalid:border-red-600"
+                  />
+                  {checkoutFieldErrors.postalCode && (
+                    <span id="checkout-postalCode-error" className="text-xs font-normal text-red-700">
+                      {checkoutFieldErrors.postalCode}
+                    </span>
+                  )}
                 </label>
                 <label className="grid gap-1 text-xs font-medium text-stone-700">
                   {copy.checkoutCountry}
