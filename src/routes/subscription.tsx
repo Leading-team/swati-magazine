@@ -93,7 +93,7 @@ const pageCopy = {
     monthly: 'మాసపత్రిక సంచిక',
     allAccess: 'పూర్తి ప్రవేశం',
     term: 'చందా పథకం',
-    bestValue: 'ఉత్తమ ఎంపిక',
+    bestValue: 'ఉత్తమ ప్రణాళిక',
     features: [
       'స్వాతి డిజిటల్ సంచికలకు పూర్తి ప్రవేశం',
       'ధారావాహికలు, నవలల భాండాగారానికి ప్రవేశం',
@@ -178,7 +178,7 @@ const pageCopy = {
     monthly: 'Monthly edition',
     allAccess: 'Complete access',
     term: 'Subscription period',
-    bestValue: 'Best value',
+    bestValue: 'Best plan',
     features: [
       'Full access to Swati digital editions',
       'Access to serials and novel archives',
@@ -1220,7 +1220,7 @@ function SubscriptionPage() {
                 Number.isFinite(displayedPrice) && displayedPrice > 0
               const isDisplayedPriceRefreshing =
                 offerIndex !== 2 && offersQuery.isPlaceholderData
-              const popular = offerIndex === 1
+              const popular = offerIndex === 0
               const panelContent = subscriptionPanels[offerIndex]
               const panelFeatures = panelContent
                 ? panelContent.features.map((feature) =>

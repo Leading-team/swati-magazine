@@ -46,6 +46,14 @@ type EnquiryOption = {
 
 type ContactField = 'name' | 'email' | 'phone' | 'enquiryType' | 'message'
 
+const teluguOfficeAddress = [
+  'స్వాతి ఆఫీస్',
+  '33-12-5, అనిల్ వెడ్డింగ్స్,',
+  'పాయపడి వారి వీధి,',
+  'సూరైరోప్పి,',
+  'విజయవాడ - 520002',
+] as const
+
 const enquiryOptions: EnquiryOption[] = [
   {
     value: 'general',
@@ -380,10 +388,14 @@ setSuccessMessage('');
                 {text.address}
               </h2>
               <address className="not-italic text-sm leading-6 text-stone-600">
-                {siteDetails.officeAddress.map((line) => (
-                  <span key={line} className="block">{line}</span>
-                ))}
-                <span className="block">{siteDetails.contactPhone}</span>
+                {(language === 'te' ? teluguOfficeAddress : siteDetails.officeAddress).map(
+                  (line) => (
+                    <span key={line} className="block">{line}</span>
+                  ),
+                )}
+                <span className="block">
+                  {language === 'te' ? '9848034998' : siteDetails.contactPhone}
+                </span>
               </address>
             </div>
             <div className="space-y-3">

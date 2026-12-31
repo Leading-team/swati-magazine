@@ -141,15 +141,15 @@ function SpecialPage() {
         <>
       <header className="mb-8 text-center">
         <p className={`text-sm font-bold tracking-wide text-brand-crimson ${isEnglish ? "font-serif" : "font-telugu"}`}>
-          {isEnglish ? "Swati Special" : "స్వాతి ప్రత్యేకం"}
+          {isEnglish ? "Swati Exclusives" : "స్వాతి ప్రత్యేకం"}
         </p>
         <h1 className={`mt-2 text-3xl font-bold text-stone-950 sm:text-4xl ${isEnglish ? "font-serif" : "font-telugu"}`}>
-          {isEnglish ? "Special Articles" : "ప్రత్యేక కథనాలు"}
+          {isEnglish ? "Featured Stories" : "ప్రత్యేక కథనాలు"}
         </h1>
       </header>
 
       <section
-        aria-label={isEnglish ? "Swati special articles" : "స్వాతి ప్రత్యేక కథనాలు"}
+        aria-label={isEnglish ? "Swati Exclusives" : "స్వాతి ప్రత్యేక కథనాలు"}
         className="space-y-6"
       >
         {articles.map((article) => (
